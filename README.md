@@ -24,11 +24,9 @@
 
 > Part of the [wkd](https://wkdsteve.github.io/wkd/) family — see this plugin's [page](https://wkdsteve.github.io/wkd/p/cascade/) on the site.
 
-One plugin, one pattern: **detect the context under the cursor → advance it one
-step → otherwise fall back to native behavior.** That holds for Markdown lists
-just as much as for `true`/`false` toggles in code, which is why both live
-here instead of in two plugins that would each reimplement the same "what am I
-looking at" question.
+Detects what is under the cursor, moves it one step on, and otherwise falls
+back to Neovim's own behavior: Markdown lists as well as `true`/`false` toggles
+in code.
 
 ---
 
