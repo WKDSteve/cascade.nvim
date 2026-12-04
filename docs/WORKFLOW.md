@@ -2,11 +2,8 @@
 
 Every feature here is documented on its own in
 [`docs/FEATURES/`](FEATURES/) (`LISTS.md`, `CYCLE.md`, `SEQUENCE.md`,
-`TRANSPOSE.md`) and
-[`docs/BINDINGS.md`](BINDINGS.md). This is the different question: once the
-three domains exist side by side, *how do they actually combine* into
-something worth reaching for while editing, not just something bound to a
-key you forget about.
+`TRANSPOSE.md`) and [`docs/BINDINGS.md`](BINDINGS.md). This page shows how
+the three domains are used together while editing.
 
 ## Install with the preset, not piecemeal
 
