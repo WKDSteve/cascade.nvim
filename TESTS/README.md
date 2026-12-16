@@ -21,20 +21,9 @@ all four places when one is missing. The specs are discovered, not listed; the
 configuration is `.testing.lua` (dialect `h`: the specs run on `TESTS/harness.lua`;
 only `sheets_spec.lua`, which runs the test sheets in `sheets/`, is busted style).
 
-The legacy runner still works (it is what `scripts/smoke.lua` wraps):
-
-```sh
-nvim --headless -u NONE -c "set rtp+=.,../lib.nvim,../ui.nvim" -c "luafile TESTS/run.lua" -c "qa!"
-```
-
-and the backwards-compatible entry point:
-
-```sh
-nvim --headless -u NONE -c "set rtp+=.,../lib.nvim,../ui.nvim" -c "luafile scripts/smoke.lua" -c "qa!"
-```
-
-The runner prints one line per spec and exits non-zero if any spec failed
-(`CASCADE_TESTS_OK` / `CASCADE_SMOKE_OK` on success). `scripts/test.sh` runs with
+The specs run in discovery order (sorted by path), each file in a child editor of
+its own (`isolated = "file"`), so no spec depends on another having run first. A
+fully green run ends with `CASCADE_TESTS_OK`. `scripts/test.sh` runs with
 its own `NVIM_APPNAME`, so parsers installed in your personal Neovim data
 directory are not visible to the specs.
 
@@ -51,7 +40,6 @@ skip.
 | File                          | Covers                                                                    |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | `harness.lua`                 | Shared assertions (`eq`, `eq_lines`, `ok`) and `scratch(ft)`/`editable(ft)` buffer helpers. |
-| `run.lua`                     | Legacy runner (spec list, exit code); only `scripts/smoke.lua` still uses it. |
 | `minimal_init.lua`            | Runtimepath + dependency lookup for isolated child runs of testing.nvim. |
 | `units_spec.lua`              | Pure functions: roman, alpha, marker parse/advance/render.               |
 | `lib_fallbacks_spec.lua`      | `cascade.util.lib`'s *standalone* fallbacks (case shape/apply, roman, alpha), each asserted both through lib.nvim and with the specific `lib.lua.*` module made absent. |
@@ -87,8 +75,7 @@ skip without one, which is what CI sees. What a sheet cannot do stands in its `m
 
 Create `<name>_spec.lua` returning `function(H) … end` (use `H.eq` / `H.eq_lines` /
 `H.ok` / `H.scratch` / `H.editable`); testing.nvim discovers it by its `_spec.lua`
-suffix (add it to the list in `run.lua` as well only if `scripts/smoke.lua` should
-run it). `H.scratch` buffers are `buftype=nofile` (fine for exercising
+suffix. `H.scratch` buffers are `buftype=nofile` (fine for exercising
 `lists.*`/`cycle.*` modules directly); facade-level tests that go through
 `cascade.*` functions (which gate on `writable()`) need `H.editable` instead.
 
