@@ -96,4 +96,5 @@ MIT — see [LICENSE](LICENSE).
 
 - [emojis.nvim](https://github.com/WKDSteve/emojis.nvim): emojis.nvim hands out `cascade_groups()` that can feed the cycle groups of cascade.nvim; its health check says whether cascade.nvim is there. ([picture](assets/graphs/pair/emojis.nvim--cascade.nvim.png))
 - [tasks.nvim](https://github.com/WKDSteve/tasks.nvim): The task form of tasks.nvim cycles values with cascade.nvim when it is installed. ([picture](assets/graphs/pair/tasks.nvim--cascade.nvim.png))
+- [ui.nvim](https://github.com/WKDSteve/ui.nvim): The right-click menu of ui.nvim shows a Cascade fly-out with the entries of cascade.nvim (`cascade.integrations.menu`) when it is installed. ([picture](assets/graphs/pair/ui.nvim--cascade.nvim.png))
 <!-- connections:end -->
