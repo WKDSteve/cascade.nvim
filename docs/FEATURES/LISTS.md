@@ -95,6 +95,10 @@ checkbox states are preserved while rotating; ordered targets are
 renumbered automatically. Dot-repeatable (normal), range-aware
 (`:Cascade rotate`).
 
+`1.` stands for "numbered": a list with another numbering and no form of its own
+keeps kind, case and delimiter, so `c) d)` goes to `c) [ ] d) [ ]`. A bullet does
+not remember it: from `-` the next numbered form is `1.` again.
+
 ```
 1. one         ->   1. [ ] one         ->   - [ ] one         ->   - one
 2. two              2. [ ] two              - [ ] two              - two
