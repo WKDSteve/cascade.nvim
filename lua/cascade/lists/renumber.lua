@@ -10,6 +10,7 @@
 --- `lists.renumber.blank_break` consecutive blank lines does (default `0`, i.e.
 --- any blank line breaks the block; see `cascade.lists.marker`).
 
+local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local roman = require("cascade.lists.roman")
 local alpha = require("cascade.lists.alpha")
@@ -131,6 +132,7 @@ end
 ---@return integer|nil # nil if the block has no base-level ordered item.
 function M.peek_base_start(bufnr, srow, erow, opts)
   local lines = vim.api.nvim_buf_get_lines(bufnr, srow, erow + 1, false)
+  local prefer = letters.prefer(lines, opts)
   local base_w = nil
   for i = 1, #lines do
     local m = marker.parse(lines[i], opts)
@@ -145,7 +147,7 @@ function M.peek_base_start(bufnr, srow, erow, opts)
     return nil
   end
   for i = 1, #lines do
-    local m = marker.parse(lines[i], opts)
+    local m = marker.parse(lines[i], opts, prefer[i])
     if m and #m.indent == base_w and m.kind ~= "unordered" then
       return value_of(m.kind, m.marker) or 1
     end
@@ -179,6 +181,9 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
     return false
   end
 
+  -- `c)` in "a) b) c)" is the third letter, not Roman 100.
+  local prefer = letters.prefer(lines, opts)
+
   -- Base = smallest indent width among list items; its first ordered item sets
   -- the start offset so a list that begins at e.g. "3." stays anchored there
   -- -- unless `forced_base_start` overrides it (see that parameter's doc).
@@ -199,7 +204,7 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
     base_start = forced_base_start
   else
     for i = 1, #lines do
-      local m = marker.parse(lines[i], opts)
+      local m = marker.parse(lines[i], opts, prefer[i])
       if m and #m.indent == base_w and m.kind ~= "unordered" then
         base_start = value_of(m.kind, m.marker) or 1
         break
@@ -209,18 +214,6 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
 
   local counters = {} ---@type table<integer, integer>
   counters[base_w] = base_start - 1
-
-  -- Which kind each indent width's running list has actually been using so
-  -- far, THIS pass. `ascii`/`roman` overlap on seven letters (see
-  -- `marker.parse`'s own doc), so without this a perfectly ordinary
-  -- "a) b) c) d)" list would have "c)" silently reinterpreted as roman and
-  -- renumbered "iii)" the moment it's reached, purely because `types` tries
-  -- roman first (needed elsewhere so a cycled "I." reads back as roman, not
-  -- the 9th letter). Once a width's first item resolves a kind, every later
-  -- item at that same width is parsed with that kind preferred, so an
-  -- ambiguous letter keeps reading the way the rest of ITS OWN list already
-  -- does instead of whatever `types`' fixed order would pick in isolation.
-  local kind_by_width = {} ---@type table<integer, CascadeMarkerKind>
 
   -- Build the whole block in memory and commit it with a single set_lines. One
   -- contiguous edit gives the markdown treesitter highlighter a clean range to
@@ -233,34 +226,27 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
   for i = 1, #lines do
     local line = lines[i]
     out[i] = line
-    local peek_indent = line:match("^(%s*)") or ""
-    local m = marker.parse(line, opts, kind_by_width[#peek_indent])
+    local m = marker.parse(line, opts, prefer[i])
     if not m then
       local continues
       continues, blanks = marker.is_continuation(line, blanks, max_blank)
       if not continues then
         -- A real break (too many consecutive blank lines) ends every running
-        -- sequence, kind memory included. Non-blank continuation content is
+        -- sequence. Non-blank continuation content is
         -- left untouched instead.
         counters = {}
         counters[base_w] = base_start - 1
-        kind_by_width = {}
       end
     else
       blanks = 0
       local w = #m.indent
-      -- Returning to a shallower level invalidates all deeper counters --
-      -- and the kind memory that went with them, so a deeper run started
-      -- fresh later at the same width gets to re-resolve its own kind rather
-      -- than inheriting a now-unrelated list's.
+      -- Returning to a shallower level invalidates all deeper counters.
       for cw in pairs(counters) do
         if cw > w then
           counters[cw] = nil
-          kind_by_width[cw] = nil
         end
       end
       if m.kind ~= "unordered" then
-        kind_by_width[w] = m.kind
         -- First time this width is seen (or seen again after a shallower
         -- return invalidated it): reset to 1, unless preserve_start asks to
         -- seed from this item's own marker value instead.
@@ -289,13 +275,21 @@ end
 ---@param bufnr integer
 ---@param row0 integer
 ---@param opts CascadeListOpts
+---@param kind CascadeMarkerKind|nil # The kind of the item at `row0`, for a caller that just wrote it.
 ---@return boolean changed
-function M.run(bufnr, row0, opts)
+function M.run(bufnr, row0, opts, kind)
   local line = vim.api.nvim_buf_get_lines(bufnr, row0, row0 + 1, false)[1]
   if not line then
     return false
   end
-  local cur = marker.parse(line, opts)
+  local read = letters.reader(bufnr, row0, row0, opts)
+  local function item_at(r)
+    if r == row0 and kind then
+      return marker.parse(line, opts, kind)
+    end
+    return read(r)
+  end
+  local cur = item_at(row0)
   if not cur or cur.kind == "unordered" then
     return false
   end
@@ -308,19 +302,12 @@ function M.run(bufnr, row0, opts)
   local function line_at(r)
     return vim.api.nvim_buf_get_lines(bufnr, r, r + 1, false)[1]
   end
-  local function item_at(r)
-    local l = line_at(r)
-    if not l then
-      return nil
-    end
-    return marker.parse(l, opts)
-  end
 
   local first = row0
   local blanks = 0
   while first - 1 >= 0 do
     local l = line_at(first - 1)
-    local m = l and marker.parse(l, opts) or nil
+    local m = item_at(first - 1)
     if m and m.kind == cur.kind and #m.indent == indent_w then
       first = first - 1
       blanks = 0
@@ -363,8 +350,8 @@ function M.run(bufnr, row0, opts)
   local r = first
   blanks = 0
   while r < total do
-    local l = vim.api.nvim_buf_get_lines(bufnr, r, r + 1, false)[1]
-    local m = l and marker.parse(l, opts) or nil
+    local l = line_at(r)
+    local m = item_at(r)
     if not m then
       -- Non-marker continuation content (any indent) passes through
       -- unchanged without ending the run; too many consecutive blank lines

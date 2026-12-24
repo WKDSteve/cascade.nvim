@@ -6,6 +6,7 @@
 --- incremented sibling and the block is renumbered; on an empty item `<CR>`
 --- removes the bullet to terminate the list (when `continue.delete_empty`).
 
+local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local notify = require("lib.nvim.notify").create("[cascade]")
 local renumber = require("cascade.lists.renumber")
@@ -32,7 +33,7 @@ end
 ---@param opts CascadeListOpts
 ---@return boolean handled
 function M.cr(ctx, opts)
-  local m = marker.parse(ctx.line, opts)
+  local m = letters.parse_row(ctx.bufnr, ctx.row0, opts)
   if not m then
     return false
   end
@@ -68,7 +69,7 @@ end
 ---@param opts CascadeListOpts
 ---@return boolean handled
 function M.o(ctx, opts)
-  local m = marker.parse(ctx.line, opts)
+  local m = letters.parse_row(ctx.bufnr, ctx.row0, opts)
   if not m then
     return false
   end
@@ -91,7 +92,7 @@ end
 ---@param opts CascadeListOpts
 ---@return boolean handled
 function M.O(ctx, opts)
-  local m = marker.parse(ctx.line, opts)
+  local m = letters.parse_row(ctx.bufnr, ctx.row0, opts)
   if m then
     -- New item takes the current marker's slot; renumber pushes the rest down.
     local fresh = { indent = m.indent, kind = m.kind, marker = m.marker, delim = m.delim, text = "" }
@@ -109,8 +110,7 @@ function M.O(ctx, opts)
   if ctx.row0 == 0 then
     return false
   end
-  local above = vim.api.nvim_buf_get_lines(ctx.bufnr, ctx.row0 - 1, ctx.row0, false)[1]
-  local am = above and marker.parse(above, opts)
+  local am = letters.parse_row(ctx.bufnr, ctx.row0 - 1, opts)
   if not am then
     return false
   end

@@ -20,6 +20,7 @@
 --- A step that would leave the representable range (below `a`/`i`, past `z`)
 --- changes nothing at all and says why, rather than moving half the list.
 
+local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local renumber = require("cascade.lists.renumber")
 
@@ -61,21 +62,6 @@ local function render_value(kind, value, ref)
   return s:lower()
 end
 
----@internal
---- `ascii` and `roman` overlap on seven letters (c/d/i/l/m/v/x), and a bare
---- parse tries roman first -- so the `c)` of an "a) b) c)" list reads as Roman
---- 100. Two items are therefore the same run when their kinds are equal OR both
---- are letter kinds; the run's real kind is settled afterwards (see `collect`).
----@param a CascadeMarkerKind
----@param b CascadeMarkerKind
----@return boolean
-local function same_family(a, b)
-  if a == b then
-    return true
-  end
-  return (a == "ascii" or a == "roman") and (b == "ascii" or b == "roman")
-end
-
 ---@class CascadeShiftRun
 ---@field rows integer[]   # 0-based rows of the siblings, in buffer order
 ---@field items CascadeMarker[] # their parsed markers, same order
@@ -94,8 +80,8 @@ local function collect(bufnr, row0, opts)
   local function line_at(r)
     return vim.api.nvim_buf_get_lines(bufnr, r, r + 1, false)[1]
   end
-  local cur_line = line_at(row0)
-  local cur = cur_line and marker.parse(cur_line, opts) or nil
+  local item_at = letters.reader(bufnr, row0, row0, opts)
+  local cur = item_at(row0)
   if not cur or cur.kind == "unordered" then
     return nil
   end
@@ -108,11 +94,11 @@ local function collect(bufnr, row0, opts)
   local blanks = 0
   while first - 1 >= 0 do
     local l = line_at(first - 1)
-    local m = l and marker.parse(l, opts) or nil
+    local m = item_at(first - 1)
     if m and #m.indent < indent_w then
       break
     elseif m and #m.indent == indent_w then
-      if not same_family(m.kind, cur.kind) then
+      if m.kind ~= cur.kind then
         break
       end
       first = first - 1
@@ -137,7 +123,7 @@ local function collect(bufnr, row0, opts)
   local r = first
   while r < total do
     local l = line_at(r)
-    local m = l and marker.parse(l, opts) or nil
+    local m = item_at(r)
     if not l then
       break
     elseif not m then
@@ -151,7 +137,7 @@ local function collect(bufnr, row0, opts)
     else
       blanks = 0
       if #m.indent == indent_w then
-        if not same_family(m.kind, cur.kind) then
+        if m.kind ~= cur.kind then
           break
         end
         run.rows[#run.rows + 1] = r
@@ -161,23 +147,6 @@ local function collect(bufnr, row0, opts)
     r = r + 1
   end
 
-  -- Settle the run's kind: one unambiguous letter item ("a", "b", "e") makes it
-  -- an alphabetic list, otherwise Roman wins the tie like everywhere else; then
-  -- re-read every item with that kind preferred so `c)` is the third letter.
-  local kind = cur.kind
-  if kind ~= "digit" then
-    kind = "roman"
-    for _, m in ipairs(run.items) do
-      if m.kind == "ascii" then
-        kind = "ascii"
-        break
-      end
-    end
-  end
-  run.kind = kind
-  for i, row in ipairs(run.rows) do
-    run.items[i] = marker.parse(line_at(row), opts, kind) or run.items[i]
-  end
   return run
 end
 

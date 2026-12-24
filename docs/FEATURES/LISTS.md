@@ -203,6 +203,18 @@ Converts between integer position and `I. II. III.` (roman) or `a) b) c)`
 renumberer. Opt-in via `lists.types` (ambiguous with plain letters, so not
 on by default); order in `types` decides when several kinds are enabled.
 
+`c d i l m v x` are both. With both kinds enabled the other items of the list
+decide, the same way for renumber (also on save), shift, sort, reverse and
+continue. Items of one level with the same delimiter and case belong together:
+
+1. The first marker that can only be one kind: `h) i)` are letters, `i) ii)`
+   are Roman numerals.
+2. Otherwise neighbours that follow each other in the alphabet, with room for one
+   deleted item: `c) d)` and `v) x)` are letters.
+3. Otherwise the order in `types`. A single `c)` is Roman 100 by default, and
+   `<CR>` on it gives `ci)`.
+
+- **Module:** `lists/letters.lua` (`M.prefer`, `M.reader`, `M.parse_row`)
 - **Module:** `lists/roman.lua` (`M.to_roman`, `M.to_int`), `lists/alpha.lua` (`M.to_int`, `M.to_alpha`)
 - **Module:** `lists/kinds.lua` (the per-kind codec table `digit`/`ascii`/`roman` that marker parsing, advancing, shape values and sequence renumbering share; a new ordered kind is one entry there)
 - **Config:** `lists.types` (`"ascii"`, `"roman"` opt-in alongside `"unordered"`/`"digit"`)
