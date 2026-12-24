@@ -218,7 +218,12 @@ continue. Items of one level with the same delimiter and case belong together:
 3. Otherwise the order in `types`. A single `c)` is Roman 100 by default, and
    `<CR>` on it gives `ci)`.
 
-- **Module:** `lists/letters.lua` (`M.prefer`, `M.reader`, `M.parse_row`)
+Such a group is also a list of its own when it comes to counting: the `V.` in
+`a) b) V.` and the letters in `1. a) b) 2.` keep their numbers, and sort and
+reverse do not mix them with the items around them. Digits count on whatever
+their delimiter (`1. 2) 3.`).
+
+- **Module:** `lists/letters.lua` (`M.prefer`, `M.reader`, `M.parse_row`, `M.group`)
 - **Module:** `lists/roman.lua` (`M.to_roman`, `M.to_int`), `lists/alpha.lua` (`M.to_int`, `M.to_alpha`)
 - **Module:** `lists/kinds.lua` (the per-kind codec table `digit`/`ascii`/`roman` that marker parsing, advancing, shape values and sequence renumbering share; a new ordered kind is one entry there)
 - **Config:** `lists.types` (`"ascii"`, `"roman"` opt-in alongside `"unordered"`/`"digit"`)

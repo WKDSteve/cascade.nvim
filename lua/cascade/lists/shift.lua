@@ -7,7 +7,7 @@
 --- list uses (a list that starts at 5, one with deliberate gaps). This keeps
 --- that room: only the numbers it is asked to move move.
 ---
---- Two scopes, over the run of siblings (same indent, same marker kind) that
+--- Two scopes, over the run of siblings (same indent, same `letters.group`) that
 --- `cascade.lists.renumber` also works on:
 ---
 ---   * `"following"` -- the item under the cursor and every sibling AFTER it.
@@ -86,6 +86,7 @@ local function collect(bufnr, row0, opts)
     return nil
   end
 
+  local group = letters.group(cur)
   local indent_w = #cur.indent
   local max_blank = marker.blank_run(opts)
   local total = vim.api.nvim_buf_line_count(bufnr)
@@ -98,7 +99,7 @@ local function collect(bufnr, row0, opts)
     if m and #m.indent < indent_w then
       break
     elseif m and #m.indent == indent_w then
-      if m.kind ~= cur.kind then
+      if letters.group(m) ~= group then
         break
       end
       first = first - 1
@@ -137,7 +138,7 @@ local function collect(bufnr, row0, opts)
     else
       blanks = 0
       if #m.indent == indent_w then
-        if m.kind ~= cur.kind then
+        if letters.group(m) ~= group then
           break
         end
         run.rows[#run.rows + 1] = r
