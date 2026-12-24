@@ -159,6 +159,46 @@ return function(H)
   cycle_type.cycle(Context.new(buf), opts, 1)
   eq_lines(get(), { "a) x", "b) x", "d) x", "V. y" }, "cycle type: e) becomes V.")
 
+  -- Rotating the form keeps the numbering: kind, case and delimiter.
+  local function rotate(dir)
+    transform.rotate(buf, 0, vim.api.nvim_buf_line_count(buf) - 1, dir, opts)
+  end
+  for _, markers in ipairs({ "c) d) e)", "c) d)", "C. D.", "a) b)", "iv. v.", "I) II)", "3) 4)", "0) 1)", "3. 4." }) do
+    local plain = items(markers)
+    local boxed = vim.tbl_map(function(l)
+      return (l:gsub(" x$", " [ ] x"))
+    end, plain)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, plain)
+    rotate(1)
+    eq_lines(get(), boxed, "rotate: with a checkbox: " .. markers)
+    rotate(-1)
+    eq_lines(get(), plain, "rotate: and back: " .. markers)
+    rotate(1)
+    rotate(1)
+    eq_lines(
+      get(),
+      vim.tbl_map(function()
+        return "- [ ] x"
+      end, plain),
+      "rotate: then the task list: " .. markers
+    )
+  end
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "a) x", "b) x", "c) x", "d) x" })
+  transform.rotate(buf, 2, 3, 1, opts)
+  eq_lines(get(), { "a) x", "b) x", "c) [ ] x", "d) [ ] x" }, "rotate: a selection of c) d)")
+  -- A numbering with a form of its own goes on to the next form as configured.
+  opts = vim.tbl_extend("force", opts, { forms = { "1.", "a)", "-" } })
+  check("3. 4.", function()
+    rotate(1)
+  end, "c) d)", "rotate: 1. to a)")
+  check("c) d)", function()
+    rotate(-1)
+  end, "3. 4.", "rotate: a) back to 1.")
+  check("C) D)", function()
+    rotate(-1)
+  end, "3. 4.", "rotate: A) back to 1.")
+  opts = cfg.get("lists")
+
   -- With one of the two kinds there is no choice.
   cfg.setup({ lists = { types = { "digit", "roman" } } })
   opts = cfg.get("lists")

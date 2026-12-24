@@ -126,7 +126,7 @@ unconditionally. Everything ignored or degraded is listed again under
 | `lists.unordered_markers` | string[] | Accepted bullet characters. |
 | `lists.per_filetype_patterns` | table<string, string[]> | Custom, non-incrementing marker patterns per filetype, tried before the built-in kinds — e.g. LaTeX's `\item`. Each pattern needs exactly two Lua-pattern captures (marker token, then the rest after the separating whitespace): `"^(\\item)%s(.*)$"`. Matches are always an "unordered" kind. |
 | `lists.cycle` | string[] | Marker shapes `cycle_type` steps through, one line at a time. Templates: `a`/`A` = alpha, `i`/`I` = roman. |
-| `lists.forms` | string[] | Form rotation over a block/selection: a marker shape plus an optional `[ ]` checkbox. |
+| `lists.forms` | string[] | Form rotation over a block/selection: a marker shape plus an optional `[ ]` checkbox. A numbered list whose shape is not listed (`c)`, `3)`) keeps it in place of `1.`. |
 | `lists.checkbox.states` | string[] | The N-state checkbox cycle. Multi-byte states (emoji) work if listed. |
 | `lists.continue.delete_empty` | boolean | `<CR>` on an already-empty bullet removes it and ends the list. |
 | `lists.continue.hanging_indent` | boolean | Sets buffer-local `formatlistpat` (derived from `types`/`unordered_markers`) and adds `n` to `formatoptions`, so native `gq` hang-indents a wrapped item under its text. |

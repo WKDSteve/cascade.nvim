@@ -201,7 +201,55 @@ local function first_item(bufnr, srow, erow, opts)
   return nil, nil
 end
 
---- Rotate every base-indent item in `[srow, erow]` to the next/prev form.
+---@internal
+--- Type spec describing the block's ordered marker (kind/delim/case).
+---@param base CascadeMarker
+---@return CascadeTypeSpec
+local function base_spec(base)
+  return {
+    kind = base.kind,
+    delim = base.delim,
+    upper = base.marker == base.marker:upper() and base.marker ~= base.marker:lower(),
+    bullet = base.marker,
+  }
+end
+
+---@internal
+--- Let the numbered forms carry the numbering of the list. `1.` stands for "a
+--- numbered item": a list with another numbering (`c)`, `iv.`, `3)`) that has no
+--- form of its own keeps it, instead of its value turning into a digit.
+---@param parsed CascadeForm[] # changed in place
+---@param base CascadeMarker
+local function adopt_numbering(parsed, base)
+  if base.kind == "unordered" then
+    return
+  end
+  local own = base_spec(base)
+  local numbered = nil ---@type CascadeTypeSpec|nil
+  for i = 1, #parsed do
+    local spec = parsed[i].spec
+    if shape.matches(base, spec) then
+      if spec.upper == own.upper then
+        return -- a form of its own
+      end
+      numbered = spec -- the same but for the case
+    elseif spec.kind ~= "unordered" then
+      numbered = numbered or spec
+    end
+  end
+  if not numbered then
+    return
+  end
+  for i = 1, #parsed do
+    local spec = parsed[i].spec
+    if spec.kind == numbered.kind and spec.delim == numbered.delim and spec.upper == numbered.upper then
+      parsed[i].spec = own
+    end
+  end
+end
+
+--- Rotate every base-indent item in `[srow, erow]` to the next/prev form. An
+--- ordered list keeps its numbering, see `adopt_numbering`.
 ---@param bufnr integer
 ---@param srow integer
 ---@param erow integer
@@ -215,11 +263,14 @@ function M.rotate(bufnr, srow, erow, dir, opts)
   end
   local parsed = parse_forms(forms)
 
-  local base = first_item(bufnr, srow, erow, opts)
-  if not base then
+  local _, first = first_item(bufnr, srow, erow, opts)
+  if not first then
     return false
   end
+  local base = letters.reader(bufnr, srow, erow, opts)(first)
+  ---@cast base CascadeMarker
   local base_indent = #base.indent
+  adopt_numbering(parsed, base)
 
   local cur = form_index(base, parsed)
   local target_idx
@@ -298,19 +349,6 @@ local function collect(bufnr, srow, erow, opts)
     end
   end
   return base, rows, items, k
-end
-
----@internal
---- Type spec describing the block's ordered marker (kind/delim/case).
----@param base CascadeMarker
----@return CascadeTypeSpec
-local function base_spec(base)
-  return {
-    kind = base.kind,
-    delim = base.delim,
-    upper = base.marker == base.marker:upper() and base.marker ~= base.marker:lower(),
-    bullet = base.marker,
-  }
 end
 
 ---@internal
