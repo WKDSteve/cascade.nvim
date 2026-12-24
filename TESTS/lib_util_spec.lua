@@ -57,7 +57,7 @@ return function(H)
     eq(out, "STUBBED", "keycode: returns vim.keycode's result when present")
   end
 
-  -- M.keycode: on the advertised 0.9 floor, vim.keycode does not exist yet;
+  -- M.keycode: on Neovim 0.9 vim.keycode does not exist yet;
   -- falls back to the nvim_replace_termcodes call it wraps.
   do
     local orig = vim.keycode

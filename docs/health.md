@@ -12,8 +12,8 @@ the words your cycle packs make unreachable.
 
 ### Neovim version
 
-`OK` for 0.9+, a warning below that. cascade targets 0.9 and uses no API
-above it.
+`OK` for 0.11+, a warning below that. cascade targets 0.11, the minimum of the
+`lib.nvim` it requires.
 
 ### lib.nvim
 

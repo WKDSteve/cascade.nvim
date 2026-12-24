@@ -36,7 +36,7 @@ cascade.nvim applies a single pattern to four feature domains:
     selection) with its left/right neighbor. It is global and
     filetype-agnostic.
 
-Requires Neovim 0.9+. No Treesitter, no autocommand-per-keystroke; all work is
+Requires Neovim 0.11+. No Treesitter, no autocommand-per-keystroke; all work is
 triggered by explicit keys, guarded with pcall, and uses one context object per
 action.
 

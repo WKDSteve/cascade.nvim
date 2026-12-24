@@ -95,7 +95,7 @@ function M.debug_log(enabled, msg, ctx)
 end
 
 --- Translate key notation for `nvim_feedkeys`. `vim.keycode` is Neovim 0.10+
---- only; on the 0.9 floor this plugin still advertises, fall back to the
+--- only; on an older Neovim (below the supported 0.11), fall back to the
 --- equivalent `nvim_replace_termcodes` call it wraps.
 ---@param keys string
 ---@return string
