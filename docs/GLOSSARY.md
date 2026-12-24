@@ -35,7 +35,6 @@ more. How to use the commands is in [commands.md](commands.md).
 | Term | Meaning here | More |
 | --- | --- | --- |
 | **Detect, advance, fall back** | The chain behind the actions: recognize what is under the cursor, move it one step, otherwise let the key do what it does in plain Neovim. | [architecture.md](architecture.md#the-pattern) |
-| **No-op** | Nothing happens and nothing changes, as a list command does on a line without a marker. | [LISTS.md](FEATURES/LISTS.md) |
 | **Global / filetype-scoped** | Global domains work in every buffer; `lists` works only in `lists.filetypes`, `strings` only in its own filetype lists. | [configuration.md](configuration.md#scopes-global-vs-filetype-scoped) |
 | **Precision** / **skip node** | With `lists.precision = "treesitter"` single-cursor list actions do nothing inside certain syntax nodes, by default fenced code blocks. | [LISTS.md](FEATURES/LISTS.md#treesitter-precision-opt-in) |
 | **Hard / soft dependency** | Hard: needed for the plugin to work (lib.nvim). Soft: used when present, with a fallback otherwise (ui.nvim). | [architecture.md](architecture.md#the-libnvim-boundary) |
@@ -53,6 +52,6 @@ more. How to use the commands is in [commands.md](commands.md).
 
 | Term | Meaning here | More |
 | --- | --- | --- |
-| **lib.nvim** | Shared base of the plugins of this family; required, the `:Cascade` command is built on it. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
-| **ui.nvim** | Optional; provides the value chooser and the context-menu entry helpers. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
-| **testing.nvim** | Test runner of this family; runs the specs. | [testing.nvim](https://github.com/WKDSteve/testing.nvim) |
+| **lib.nvim** | Shared base of the plugins of this family: command layer, notifications, file writes, progress. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
+| **ui.nvim** | Confirm, select and input floats (`ui.kit`) used for every question. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
+| **testing.nvim** | Test runner of this family; runs the specs headless. | [testing.nvim](https://github.com/WKDSteve/testing.nvim) |
