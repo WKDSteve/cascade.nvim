@@ -5,7 +5,9 @@
 --- (`block_range`) or an explicit visual selection. `rotate` advances every item
 --- at the block's base indent through `lists.forms` (a form combines a marker
 --- shape with optional checkbox presence), so e.g. `1.` -> `1. [ ]` -> `- [ ]`.
---- `sort` reorders item text (with its checkbox) alphabetically and renumbers.
+--- `sort` reorders item text (with its checkbox) alphabetically and renumbers,
+--- counting on from the block's lowest number (its start, also when the items are
+--- out of order); `reverse` does the same.
 --- Items at a deeper indent are skipped so nested lists stay intact.
 
 local marker = require("cascade.lists.marker")
@@ -292,6 +294,20 @@ local function collect(bufnr, srow, erow, opts)
       items[k] = m
     end
   end
+  -- `c)` alone reads as Roman 100. One sibling that can only be a letter makes
+  -- it the third letter, the rule of `cascade.lists.shift`.
+  if base.kind == "ascii" or base.kind == "roman" then
+    local letters = false
+    for i = 1, k do
+      letters = letters or items[i].kind == "ascii"
+    end
+    if letters then
+      for i = 1, k do
+        items[i] = marker.parse(line_at(bufnr, rows[i]) or "", opts, "ascii") or items[i]
+      end
+      base = items[1]
+    end
+  end
   return base, rows, items, k
 end
 
@@ -309,11 +325,33 @@ local function base_spec(base)
 end
 
 ---@internal
---- Re-emit items following `order`, renumbering ordered markers
---- (position-based). An item takes everything below it along, up to the next
---- item: nested items and wrapped lines belong to it, not to the place it had.
---- Blank lines before the next item, and what follows a less indented item,
---- stay where they are.
+--- The number the first item gets: the lowest one of the block. That is the
+--- number it starts with, and it still is when the items were moved around
+--- before (`3. 1. 2.` is a list from 1). A run that would leave the range of its
+--- kind (past `z`, where the marker is no marker any more) starts at 1.
+---@param base CascadeMarker
+---@param items CascadeMarker[]
+---@return integer
+local function start_value(base, items)
+  local start = shape.value_of(base)
+  for i = 1, #items do
+    if items[i].kind == base.kind then
+      start = math.min(start, shape.value_of(items[i]))
+    end
+  end
+  local last = start + #items - 1
+  if (base.kind == "ascii" and last > 26) or (base.kind == "roman" and last > 3999) then
+    return 1
+  end
+  return start
+end
+
+---@internal
+--- Re-emit items following `order`, renumbering ordered markers by position,
+--- from the number the block starts at. An item takes everything below it
+--- along, up to the next item: nested items and wrapped lines belong to it, not
+--- to the place it had. Blank lines before the next item, and what follows a
+--- less indented item, stay where they are.
 ---@param bufnr integer
 ---@param base CascadeMarker
 ---@param rows integer[]
@@ -324,6 +362,7 @@ end
 ---@return boolean changed
 local function apply_order(bufnr, base, rows, items, order, erow, opts)
   local spec = base_spec(base)
+  local start = start_value(base, items)
   -- One `nvim_buf_set_lines` over the whole span, see
   -- `cascade.lists.renumber.tree` for the reason.
   local first_row = rows[1]
@@ -353,7 +392,7 @@ local function apply_order(bufnr, base, rows, items, order, erow, opts)
     out[#out + 1] = marker.render({
       indent = base.indent,
       kind = base.kind,
-      marker = shape.token_for(spec, pos),
+      marker = shape.token_for(spec, start + pos - 1),
       delim = base.delim,
       checkbox = src.checkbox,
       text = src.text,

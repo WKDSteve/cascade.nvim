@@ -112,8 +112,12 @@ block under the cursor without a manual range.
 
 ## Sort A-Z
 
-Sorts a block/selection alphabetically and renumbers it. Range-aware,
-dot-repeatable (normal).
+Sorts a block/selection alphabetically and renumbers it. The first number
+stays: a list that starts at `3.` starts at `3.` afterwards and counts on from
+there, as with every other renumber (so `1. 1. 1.` becomes `1. 2. 3.`). If the
+items are out of order, the lowest number is the start: `3. 1. 2.` becomes
+`1. 2. 3.`.
+Range-aware, dot-repeatable (normal).
 
 - **Module:** `lists/transform.lua` (`M.sort`)
 - **Config:** `lists.features.sort`
@@ -122,8 +126,8 @@ dot-repeatable (normal).
 
 ## Reverse order
 
-Reverses a block/selection and renumbers it. Range-aware, dot-repeatable
-(normal).
+Reverses a block/selection and renumbers it, keeping the first number like
+sort. Range-aware, dot-repeatable (normal).
 
 - **Module:** `lists/transform.lua` (`M.reverse`)
 - **Config:** `lists.features.reverse`

@@ -43,14 +43,15 @@ preserved across the change and ordered targets are renumbered automatically.
 
 ### `:Cascade sort`
 
-Sorts the block or range alphabetically and renumbers it.
+Sorts the block or range alphabetically and renumbers it from its first number.
 
 - **Bang:** `:Cascade! sort` sorts Z–A.
 - **Gate:** `lists.features.sort`.
 
 ### `:Cascade reverse`
 
-Reverses the order of the items in the block or range and renumbers.
+Reverses the order of the items in the block or range and renumbers from its
+first number.
 
 - **Gate:** `lists.features.reverse`.
 
