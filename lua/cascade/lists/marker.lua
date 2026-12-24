@@ -29,6 +29,11 @@ local function split_checkbox(body, opts)
   if not inner then
     return nil, body
   end
+  -- `[x](url)` and `[1][ref]` are Markdown links with a short label: taken for a
+  -- checkbox, every rewrite of the line put a space into them and broke them.
+  if body:match("^%[[^%]]*%][%(%[]") then
+    return nil, body
+  end
 
   -- Exactly one byte: the historical behaviour of `^%[(.)%]`, preserved.
   if #inner == 1 then

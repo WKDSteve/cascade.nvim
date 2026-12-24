@@ -102,4 +102,18 @@ return function(H)
   eq(link and link.text, "[see docs](url)", "markdown link label kept as plain text")
 
   cfg.setup({})
+
+  -- a link with a label of one character is no checkbox
+  do
+    require("cascade.config").setup({})
+    local opts = require("cascade.config").get("lists")
+    local parse = require("cascade.lists.marker").parse
+    for _, text in ipairs({ "[x](url)", "[1][ref]" }) do
+      local m = parse("- " .. text, opts)
+      eq(m.checkbox, nil, "parse: " .. text .. " is no checkbox")
+      eq(m.text, text, "parse: " .. text .. " stays whole")
+    end
+    eq(parse("- [x] (url)", opts).checkbox, "x", "parse: a checkbox before a bracket is one")
+    eq(parse("- [x]", opts).checkbox, "x", "parse: a checkbox without text is one")
+  end
 end
