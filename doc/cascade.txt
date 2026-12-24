@@ -161,9 +161,11 @@ not the subcommand: :Cascade! rotate (not :Cascade rotate!).
                     rotate list form forward/backward; :Cascade! rotate
                     rotates backward.
     :Cascade sort                                             *:Cascade-sort*
-                    sort the list A-Z; :Cascade! sort sorts Z-A.
+                    sort the list A-Z; :Cascade! sort sorts Z-A. An ordered
+                    list keeps its first number and counts on from it.
     :Cascade reverse                                       *:Cascade-reverse*
-                    reverse the order of the list items.
+                    reverse the order of the list items; the first number
+                    stays, as with sort.
     :Cascade strip                                           *:Cascade-strip*
                     remove checkboxes (markers are kept).
     :Cascade indent [n]                                     *:Cascade-indent*
