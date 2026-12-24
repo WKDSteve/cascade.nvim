@@ -222,7 +222,9 @@ function M.python_fstring(bufnr, winid)
   local is_t = text:find("^[rR]?[tT]") ~= nil
   local has_braces = text:find("{.-[^%d,%s].-}") ~= nil
 
-  if not is_f and not is_t and has_braces then
+  -- `fb""` and `fu""` are syntax errors
+  local no_f = text:find("^[rR]?[bBuU]") ~= nil
+  if not is_f and not is_t and not no_f and has_braces then
     replace_node(bufnr, str, "f" .. text)
     return true
   end
