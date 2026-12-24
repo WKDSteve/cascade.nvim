@@ -924,4 +924,21 @@ return function(H)
     { "Steps:", "1. a", "2. b", "3. c" },
     "renumber.run: a paragraph above the list"
   )
+
+  -- <CR> before the text of an item is a plain line break
+  do
+    vim.api.nvim_set_current_buf(buf)
+    local continue = require("cascade.lists.continue")
+    for _, case in ipairs({ { "1. foo", 0 }, { "1. foo", 2 }, { "  - [ ] foo", 0 }, { "  - [ ] foo", 5 } }) do
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { case[1] })
+      vim.api.nvim_win_set_cursor(0, { 1, case[2] })
+      local ctx = require("cascade.core.context").new()
+      eq(continue.cr(ctx, lopts), false, ("cr: %q at column %d is left to Neovim"):format(case[1], case[2]))
+      eq_lines(vim.api.nvim_buf_get_lines(buf, 0, -1, false), { case[1] }, "cr: and the line is untouched")
+    end
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "1. foo" })
+    vim.api.nvim_win_set_cursor(0, { 1, 3 })
+    eq(continue.cr(require("cascade.core.context").new(), lopts), true, "cr: right before the text it continues")
+    eq_lines(vim.api.nvim_buf_get_lines(buf, 0, -1, false), { "1. ", "2. foo" }, "cr: with the text in the new item")
+  end
 end
