@@ -159,6 +159,46 @@ return function(H)
   cycle_type.cycle(Context.new(buf), opts, 1)
   eq_lines(get(), { "a) x", "b) x", "d) x", "V. y" }, "cycle type: e) becomes V.")
 
+  -- Another delimiter or case is another list, with a number of its own.
+  local acts = { save = save, first = first, last = last, sort = sort, reverse = reverse }
+  for _, list in ipairs({
+    "a) b) c) d) V.",
+    "a) b) V.",
+    "a) b) III. d) e)",
+    "a) b) c.",
+    "a) b) C)",
+    "I. b) c)",
+    "1. a) b) 2. a) b)", -- answers typed without an indent
+    "1. b) 3.",
+  }) do
+    for name, act in pairs(acts) do
+      check(list, act, list, name .. " keeps it")
+    end
+  end
+  -- Digits stay one list whatever their delimiter.
+  for _, list in ipairs({ "1. 2) 3.", "1) 2. 3)" }) do
+    check(list, save, list, "save keeps it")
+    check(list, first, list, "renumber keeps it")
+  end
+  check("1. 2) 3.", sort, "1. 2. 3.", "sort: the delimiter of the first item")
+  check("1. 2) 2. 3.", save, "1. 2) 3. 4.", "save")
+  check("a) b) b) V. VI. VI.", save, "a) b) c) V. VI. VII.", "save")
+  check("a) b) V.", function()
+    shift.shift(buf, 0, 1, "following", opts)
+  end, "b) c) V.", "shift")
+  check("a) b) V.", function(l)
+    shift.shift(buf, l, 1, "following", opts)
+  end, "a) b) VI.", "shift")
+  check("I. b) c)", down, "b) I. c)", "move: the start of I. is not that of b)")
+  for name, c in pairs({
+    sort = { transform.sort, { "a) p", "b) q", "1. m", "2. n" } },
+    reverse = { transform.reverse, { "a) p", "b) q", "1. n", "2. m" } },
+  }) do
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "a) q", "b) p", "1. m", "2. n" })
+    c[1](buf, 0, 3, 1, opts)
+    eq_lines(get(), c[2], name .. ": every list by itself")
+  end
+
   -- Rotating the form keeps the numbering: kind, case and delimiter.
   local function rotate(dir)
     transform.rotate(buf, 0, vim.api.nvim_buf_line_count(buf) - 1, dir, opts)

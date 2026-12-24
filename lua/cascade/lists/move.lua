@@ -19,8 +19,9 @@ local M = {}
 ---@param row0 integer
 ---@param opts CascadeListOpts
 ---@param forced_base_start integer|nil # See `base_start_before_move` below.
+---@param forced_group string|nil
 ---@return nil
-local function renumber_block(bufnr, row0, opts, forced_base_start)
+local function renumber_block(bufnr, row0, opts, forced_base_start, forced_group)
   if not renumber.at(opts, "edit") then
     return
   end
@@ -28,7 +29,7 @@ local function renumber_block(bufnr, row0, opts, forced_base_start)
   if l and marker.parse(l, opts) then
     local s, e = transform.block_range(bufnr, row0, opts)
     if s and e then
-      local ok, err = pcall(renumber.tree, bufnr, s, e, opts, nil, forced_base_start)
+      local ok, err = pcall(renumber.tree, bufnr, s, e, opts, nil, forced_base_start, forced_group)
       if not ok then
         notify.warn("renumber failed: " .. tostring(err))
       end
@@ -48,7 +49,7 @@ end
 ---@param bufnr integer
 ---@param row0 integer
 ---@param opts CascadeListOpts
----@return integer|nil
+---@return integer|nil start, string|nil group
 local function base_start_before_move(bufnr, row0, opts)
   local l = vim.api.nvim_buf_get_lines(bufnr, row0, row0 + 1, false)[1]
   if not (l and marker.parse(l, opts)) then
@@ -72,10 +73,10 @@ function M.line(bufnr, dir, opts)
   if (dir < 0 and lnum <= 1) or (dir > 0 and lnum >= total) then
     return false
   end
-  local forced_base_start = base_start_before_move(bufnr, lnum - 1, opts)
+  local start, group = base_start_before_move(bufnr, lnum - 1, opts)
   vim.cmd("keepjumps move " .. (dir < 0 and ".-2" or ".+1"))
   vim.cmd("keepjumps normal! ==")
-  renumber_block(bufnr, vim.api.nvim_win_get_cursor(0)[1] - 1, opts, forced_base_start)
+  renumber_block(bufnr, vim.api.nvim_win_get_cursor(0)[1] - 1, opts, start, group)
   return true
 end
 
@@ -92,14 +93,14 @@ function M.selection(bufnr, srow, erow, dir, opts)
   if (dir < 0 and s <= 1) or (dir > 0 and e >= total) then
     return false
   end
-  local forced_base_start = base_start_before_move(bufnr, srow, opts)
+  local start, group = base_start_before_move(bufnr, srow, opts)
   local dest = dir < 0 and (s - 2) or (e + 1)
   vim.cmd(string.format("keepjumps %d,%dmove %d", s, e, dest))
 
   local ns = dir < 0 and (s - 1) or (s + 1)
   local ne = dir < 0 and (e - 1) or (e + 1)
   vim.cmd(string.format("keepjumps normal! %dGV%dG=", ns, ne)) -- reindent (no-op in markdown)
-  renumber_block(bufnr, ns - 1, opts, forced_base_start)
+  renumber_block(bufnr, ns - 1, opts, start, group)
   vim.cmd(string.format("keepjumps normal! %dGV%dG", ns, ne)) -- reselect moved block
   return true
 end
