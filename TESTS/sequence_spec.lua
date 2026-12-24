@@ -284,4 +284,13 @@ return function(H)
     eq(recol, ecol, "renumber_selection: reselected ecol (no width change here)")
     esc()
   end
+
+  -- the end of a word behind an umlaut is no marker
+  do
+    local rewrite = require("cascade.sequence.renumber").rewrite
+    for _, text in ipairs({ "a. Maß. Größe. End", "a) Grüße) c", "x é. y" }) do
+      H.eq((rewrite(text, {}, {})), text, "rewrite: " .. text .. " keeps its words")
+    end
+    H.eq((rewrite("a. Größe. d. b", {}, {})), "a. Größe. b. b", "rewrite: the markers around them go on")
+  end
 end
