@@ -341,7 +341,9 @@ lists.cycle           (string[])  Marker templates for cycle-type (single line).
 lists.forms           (string[])  Form-rotation templates for block/visual
                                   transforms. A form is a cycle template plus an
                                   optional `[ ]` suffix, e.g. "1.", "1. [ ]",
-                                  "- [ ]", "-".
+                                  "- [ ]", "-". A numbered list whose shape is
+                                  not listed ("c)", "3)") keeps it in place of
+                                  "1.".
 lists.checkbox.states (string[])  Ordered states cycled in `[ ]`, default
                                   { " ", "x", "~" } (open -> done -> in
                                   progress). Normally one character; a longer
