@@ -1,6 +1,6 @@
 -- Live check: stepping list numbers, letters and Roman numerals, and what is not a marker (task
 -- cascade.nvim/testblatt-bindings-checkliste; section 8 of ALL/manual-test-checklists/cascade.md).
--- The keys are fed below the terminal's decoder: whether a terminal sends <C-S-y> at all is in `manual`.
+-- The keys are fed below the terminal's decoder: the bytes a terminal sends for <C-S-y> are in cascade-raw-keys.
 return {
   id = "cascade.shift",
   feature = "cascade.list-step",
@@ -85,8 +85,5 @@ return {
       vim.api.nvim_buf_set_lines(0, 0, -1, false, { "1. a", "1. b", "Civ.", "1. c" })]] },
     { keys = ":w<CR>" },
     { expect = [[_G.text() == "1. a\n2. b\nCiv.\n3. c"]], note = "Civ. neither, on :w, and the numbering goes on" },
-  },
-  manual = {
-    "In a real terminal with the kitty keyboard protocol or modifyOtherKeys, <C-S-y> and <C-S-x> arrive as keys of their own",
   },
 }
