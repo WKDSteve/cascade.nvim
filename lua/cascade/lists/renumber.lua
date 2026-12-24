@@ -2,7 +2,8 @@
 --- Renumber a contiguous ordered list block at the cursor's indent level.
 ---
 --- Operates only on ordered markers (digit/ascii/roman). Finds the run of lines
---- sharing the cursor item's indent and kind, then rewrites their markers as a
+--- sharing the cursor item's indent and `letters.group` (kind, and for letters
+--- delimiter and case), then rewrites their markers as a
 --- sequence starting from the first marker's value (so non-1 start offsets and
 --- alphabetic/Roman lists are preserved). A non-marker, non-blank line (e.g. a
 --- wrapped continuation paragraph or note under an item) never breaks the
@@ -129,7 +130,7 @@ end
 ---@param srow integer
 ---@param erow integer
 ---@param opts CascadeListOpts
----@return integer|nil # nil if the block has no base-level ordered item.
+---@return integer|nil start, string|nil group # The value and its `letters.group`; nil without a base-level ordered item.
 function M.peek_base_start(bufnr, srow, erow, opts)
   local lines = vim.api.nvim_buf_get_lines(bufnr, srow, erow + 1, false)
   local prefer = letters.prefer(lines, opts)
@@ -149,7 +150,7 @@ function M.peek_base_start(bufnr, srow, erow, opts)
   for i = 1, #lines do
     local m = marker.parse(lines[i], opts, prefer[i])
     if m and #m.indent == base_w and m.kind ~= "unordered" then
-      return value_of(m.kind, m.marker) or 1
+      return value_of(m.kind, m.marker) or 1, letters.group(m)
     end
   end
   return nil
@@ -168,14 +169,18 @@ end
 --- authored non-1 start survives. Either way, returning to a shallower level
 --- invalidates deeper counters, so the next time a level is reached it
 --- reseeds from scratch.
+---
+--- An item that is not of the same `letters.group` as the one before it on its
+--- level starts a list of its own, from its own number.
 ---@param bufnr integer
 ---@param srow integer
 ---@param erow integer
 ---@param opts CascadeListOpts
 ---@param preserve_start boolean|nil # Seed nested levels from their own first marker instead of resetting to 1. Default false.
 ---@param forced_base_start integer|nil # Use this instead of scanning `lines` -- see `M.peek_base_start`.
+---@param forced_group string|nil # The group `forced_base_start` belongs to; a list of another group in front keeps its number.
 ---@return boolean changed
-function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
+function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start, forced_group)
   local lines = vim.api.nvim_buf_get_lines(bufnr, srow, erow + 1, false)
   if #lines == 0 then
     return false
@@ -200,20 +205,21 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
   if base_w == nil then
     return false
   end
-  if forced_base_start then
-    base_start = forced_base_start
-  else
-    for i = 1, #lines do
-      local m = marker.parse(lines[i], opts, prefer[i])
-      if m and #m.indent == base_w and m.kind ~= "unordered" then
+  for i = 1, #lines do
+    local m = marker.parse(lines[i], opts, prefer[i])
+    if m and #m.indent == base_w and m.kind ~= "unordered" then
+      if forced_base_start and (forced_group == nil or forced_group == letters.group(m)) then
+        base_start = forced_base_start
+      else
         base_start = value_of(m.kind, m.marker) or 1
-        break
       end
+      break
     end
   end
 
   local counters = {} ---@type table<integer, integer>
   counters[base_w] = base_start - 1
+  local groups = {} ---@type table<integer, string>
 
   -- Build the whole block in memory and commit it with a single set_lines. One
   -- contiguous edit gives the markdown treesitter highlighter a clean range to
@@ -232,8 +238,8 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
       continues, blanks = marker.is_continuation(line, blanks, max_blank)
       if not continues then
         -- A real break (too many consecutive blank lines) ends every running
-        -- sequence. Non-blank continuation content is
-        -- left untouched instead.
+        -- sequence. Non-blank continuation content is left untouched instead.
+        groups = {}
         counters = {}
         counters[base_w] = base_start - 1
       end
@@ -244,9 +250,15 @@ function M.tree(bufnr, srow, erow, opts, preserve_start, forced_base_start)
       for cw in pairs(counters) do
         if cw > w then
           counters[cw] = nil
+          groups[cw] = nil
         end
       end
       if m.kind ~= "unordered" then
+        local group = letters.group(m)
+        if groups[w] and groups[w] ~= group then
+          counters[w] = (value_of(m.kind, m.marker) or 1) - 1
+        end
+        groups[w] = group
         -- First time this width is seen (or seen again after a shallower
         -- return invalidated it): reset to 1, unless preserve_start asks to
         -- seed from this item's own marker value instead.
@@ -294,6 +306,7 @@ function M.run(bufnr, row0, opts, kind)
     return false
   end
 
+  local group = letters.group(cur)
   local indent_w = #cur.indent
   local max_blank = marker.blank_run(opts)
   -- Find the first line of the block (scan upward over same-indent same-kind
@@ -308,7 +321,7 @@ function M.run(bufnr, row0, opts, kind)
   while first - 1 >= 0 do
     local l = line_at(first - 1)
     local m = item_at(first - 1)
-    if m and m.kind == cur.kind and #m.indent == indent_w then
+    if m and #m.indent == indent_w and letters.group(m) == group then
       first = first - 1
       blanks = 0
     elseif m and #m.indent > indent_w then
@@ -329,7 +342,7 @@ function M.run(bufnr, row0, opts, kind)
   -- follows without a blank line, a nested item. The run starts at an item.
   while first < row0 do
     local m = item_at(first)
-    if m and m.kind == cur.kind and #m.indent == indent_w then
+    if m and #m.indent == indent_w and letters.group(m) == group then
       break
     end
     first = first + 1
@@ -372,7 +385,7 @@ function M.run(bufnr, row0, opts, kind)
       blanks = 0
       local newl = l
       if #m.indent == indent_w then
-        if m.kind ~= cur.kind then
+        if letters.group(m) ~= group then
           break
         end
         local want = ordinal(cur.kind, seq, ref)

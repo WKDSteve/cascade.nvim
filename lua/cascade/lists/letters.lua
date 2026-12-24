@@ -16,14 +16,36 @@
 ---      either direction and with room for one deleted item: `c) d)`, `v) x)`.
 ---      No two single letters follow each other as Roman numerals (`v` to `x`
 ---      are five steps), so nothing speaks against it.
----   3. Otherwise the kind of the siblings above with another delimiter or
----      case, and without any the order of `lists.types`: a single `c)`.
+---   3. Otherwise the order of `lists.types`: a single `c)`.
+---
+--- What decides on its own also counts on its own: see `M.group`.
 
 local alpha = require("cascade.lists.alpha")
 local marker = require("cascade.lists.marker")
 local roman = require("cascade.lists.roman")
 
 local M = {}
+
+---@internal
+--- Delimiter and case of a letter marker.
+---@param m CascadeMarker
+---@return string
+local function look(m)
+  return m.delim .. (m.marker == m.marker:upper() and "A" or "a")
+end
+
+--- What an ordered item counts together with. A list goes on as long as this
+--- stays the same from one item of its level to the next; the `V.` in
+--- "a) b) V." and the `a)` in "1. a) 2." are lists of their own and keep their
+--- number. Digits are one group whatever their delimiter (`1. 2) 3.`).
+---@param m CascadeMarker # read with the kind of its list
+---@return string
+function M.group(m)
+  if m.kind == "ascii" or m.kind == "roman" then
+    return m.kind .. look(m)
+  end
+  return m.kind
+end
 
 ---@internal
 --- Whether both letter kinds are enabled, i.e. whether there is a choice.
@@ -71,10 +93,8 @@ local function settle(run, out)
   for group, tokens in pairs(run.tokens) do
     kind_of[group] = decide(tokens)
   end
-  local above = nil ---@type CascadeMarkerKind|nil
   for _, item in ipairs(run.items) do
-    above = kind_of[item.group] or above
-    out[item.index] = above
+    out[item.index] = kind_of[item.group]
   end
 end
 
@@ -115,7 +135,7 @@ function M.prefer(lines, opts)
       local w = #m.indent
       close(w)
       if m.kind == "ascii" or m.kind == "roman" then
-        local group = m.delim .. (m.marker == m.marker:upper() and "A" or "a")
+        local group = look(m)
         local run = runs[w] or { items = {}, tokens = {} }
         runs[w] = run
         run.items[#run.items + 1] = { index = i, group = group }

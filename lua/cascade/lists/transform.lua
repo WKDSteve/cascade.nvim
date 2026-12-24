@@ -434,6 +434,50 @@ local function apply_order(bufnr, base, rows, items, order, erow, opts)
   return true
 end
 
+---@class CascadeListPart
+---@field rows integer[]
+---@field items CascadeMarker[]
+---@field erow integer # last row that belongs to it
+
+---@internal
+--- Reorder every list in `[srow, erow]` by itself. Items of another
+--- `letters.group` (letters with another delimiter or case, digits next to
+--- letters) are another list and are never mixed; bullets join the list they
+--- stand in.
+---@param bufnr integer
+---@param srow integer
+---@param erow integer
+---@param opts CascadeListOpts
+---@param order_of fun(items: CascadeMarker[]): integer[]
+---@return boolean changed
+local function reorder(bufnr, srow, erow, opts, order_of)
+  local _, rows, items, k = collect(bufnr, srow, erow, opts)
+  local parts = {} ---@type CascadeListPart[]
+  local group = nil ---@type string|nil
+  for i = 1, k do
+    local own = items[i].kind ~= "unordered" and letters.group(items[i]) or group
+    if i == 1 or (group and own ~= group) then
+      if i > 1 then
+        parts[#parts].erow = rows[i] - 1
+      end
+      parts[#parts + 1] = { rows = {}, items = {}, erow = erow }
+    end
+    group = own
+    local part = parts[#parts]
+    part.rows[#part.rows + 1] = rows[i]
+    part.items[#part.items + 1] = items[i]
+  end
+
+  local changed = false
+  for _, part in ipairs(parts) do
+    -- The rows of the other parts stay valid: no line is added or removed.
+    if #part.items > 1 and apply_order(bufnr, part.items[1], part.rows, part.items, order_of(part.items), part.erow, opts) then
+      changed = true
+    end
+  end
+  return changed
+end
+
 --- Sort base-indent items in `[srow, erow]` by text; renumber ordered markers.
 ---@param bufnr integer
 ---@param srow integer
@@ -442,25 +486,23 @@ end
 ---@param opts CascadeListOpts
 ---@return boolean changed
 function M.sort(bufnr, srow, erow, dir, opts)
-  local base, rows, items, k = collect(bufnr, srow, erow, opts)
-  if not base or k < 2 then
-    return false
-  end
-  local order = {}
-  for i = 1, k do
-    order[i] = i
-  end
-  table.sort(order, function(a, b)
-    local ta, tb = (items[a].text or ""):lower(), (items[b].text or ""):lower()
-    if ta == tb then
-      return a < b -- stable
+  return reorder(bufnr, srow, erow, opts, function(items)
+    local order = {}
+    for i = 1, #items do
+      order[i] = i
     end
-    if dir < 0 then
-      return ta > tb
-    end
-    return ta < tb
+    table.sort(order, function(a, b)
+      local ta, tb = (items[a].text or ""):lower(), (items[b].text or ""):lower()
+      if ta == tb then
+        return a < b -- stable
+      end
+      if dir < 0 then
+        return ta > tb
+      end
+      return ta < tb
+    end)
+    return order
   end)
-  return apply_order(bufnr, base, rows, items, order, erow, opts)
 end
 
 --- Reverse the order of base-indent items in `[srow, erow]`; renumber.
@@ -471,15 +513,13 @@ end
 ---@param opts CascadeListOpts
 ---@return boolean changed
 function M.reverse(bufnr, srow, erow, _dir, opts)
-  local base, rows, items, k = collect(bufnr, srow, erow, opts)
-  if not base or k < 2 then
-    return false
-  end
-  local order = {}
-  for i = 1, k do
-    order[i] = k - i + 1
-  end
-  return apply_order(bufnr, base, rows, items, order, erow, opts)
+  return reorder(bufnr, srow, erow, opts, function(items)
+    local order = {}
+    for i = 1, #items do
+      order[i] = #items - i + 1
+    end
+    return order
+  end)
 end
 
 --- Remove checkboxes from base-indent items in `[srow, erow]` (markers kept).
