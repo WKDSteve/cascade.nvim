@@ -309,45 +309,63 @@ local function base_spec(base)
 end
 
 ---@internal
---- Re-emit items into their rows following `order`, renumbering ordered markers
---- (position-based) and carrying each item's checkbox/text along.
+--- Re-emit items following `order`, renumbering ordered markers
+--- (position-based). An item takes everything below it along, up to the next
+--- item: nested items and wrapped lines belong to it, not to the place it had.
+--- Blank lines before the next item, and what follows a less indented item,
+--- stay where they are.
 ---@param bufnr integer
 ---@param base CascadeMarker
 ---@param rows integer[]
 ---@param items CascadeMarker[]
 ---@param order integer[]
+---@param erow integer
+---@param opts CascadeListOpts
 ---@return boolean changed
-local function apply_order(bufnr, base, rows, items, order)
+local function apply_order(bufnr, base, rows, items, order, erow, opts)
   local spec = base_spec(base)
-  -- Base-indent rows may not be contiguous (deeper-indented child lines can
-  -- sit between them); rewrite the whole span from the first to the last
-  -- touched row in memory and commit with a single `nvim_buf_set_lines` call
-  -- (see `cascade.lists.renumber.tree` for the same rationale), instead of
-  -- one API call per changed item.
-  local first_row, last_row = rows[1], rows[#rows]
-  local out = vim.api.nvim_buf_get_lines(bufnr, first_row, last_row + 1, false)
-  local changed = false
+  -- One `nvim_buf_set_lines` over the whole span, see
+  -- `cascade.lists.renumber.tree` for the reason.
+  local first_row = rows[1]
+  local old = vim.api.nvim_buf_get_lines(bufnr, first_row, erow + 1, false)
+
+  local below, gaps = {}, {} ---@type string[][], string[][]
+  for pos = 1, #rows do
+    local from = rows[pos] - first_row + 2
+    local to = (rows[pos + 1] or (erow + 1)) - first_row
+    local last = from - 1
+    for i = from, to do
+      local m = marker.parse(old[i], opts)
+      if m and #m.indent < #base.indent then
+        break
+      end
+      if not marker.is_blank_line(old[i]) then
+        last = i
+      end
+    end
+    below[pos] = vim.list_slice(old, from, last)
+    gaps[pos] = vim.list_slice(old, last + 1, to)
+  end
+
+  local out = {} ---@type string[]
   for pos = 1, #rows do
     local src = items[order[pos]]
-    local new_m = {
+    out[#out + 1] = marker.render({
       indent = base.indent,
       kind = base.kind,
       marker = shape.token_for(spec, pos),
       delim = base.delim,
       checkbox = src.checkbox,
       text = src.text,
-    }
-    local new = marker.render(new_m) .. (src.text or "")
-    local idx = rows[pos] - first_row + 1
-    if new ~= out[idx] then
-      out[idx] = new
-      changed = true
-    end
+    }) .. (src.text or "")
+    vim.list_extend(out, below[order[pos]])
+    vim.list_extend(out, gaps[pos])
   end
-  if changed then
-    vim.api.nvim_buf_set_lines(bufnr, first_row, last_row + 1, false, out)
+  if vim.deep_equal(out, old) then
+    return false
   end
-  return changed
+  vim.api.nvim_buf_set_lines(bufnr, first_row, erow + 1, false, out)
+  return true
 end
 
 --- Sort base-indent items in `[srow, erow]` by text; renumber ordered markers.
@@ -376,7 +394,7 @@ function M.sort(bufnr, srow, erow, dir, opts)
     end
     return ta < tb
   end)
-  return apply_order(bufnr, base, rows, items, order)
+  return apply_order(bufnr, base, rows, items, order, erow, opts)
 end
 
 --- Reverse the order of base-indent items in `[srow, erow]`; renumber.
@@ -395,7 +413,7 @@ function M.reverse(bufnr, srow, erow, _dir, opts)
   for i = 1, k do
     order[i] = k - i + 1
   end
-  return apply_order(bufnr, base, rows, items, order)
+  return apply_order(bufnr, base, rows, items, order, erow, opts)
 end
 
 --- Remove checkboxes from base-indent items in `[srow, erow]` (markers kept).
