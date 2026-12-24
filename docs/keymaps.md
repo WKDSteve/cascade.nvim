@@ -122,7 +122,8 @@ the same for every action:
 - **Cycle** (`cycle_word_*`, `increment`/`decrement`): `N` takes N *steps*.
   Stepping rather than jumping keeps every group kind right with one rule — a
   2-state toggle lands where its parity says (`2<C-y>` on `true` is still
-  `true`), a 3-state cycle wraps, and an ISO date rolls over months. Both
+  `true`), a 3-state cycle wraps. An ISO date takes N as one step: days roll
+  over months, months and years stop at the end of a shorter month. Both
   native fallbacks re-emit the count instead of swallowing it.
 - **In-word char cycle** (`cycle_char_*`): `N` jumps N *places* — one edit,
   not a loop, since the replacement is always one byte wide.

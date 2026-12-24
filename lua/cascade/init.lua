@@ -474,8 +474,9 @@ local pending_cycle_count = 1
 ---
 --- Stepping N times rather than jumping N places keeps every group kind
 --- correct with one loop: a 2-state toggle lands where its parity says, a
---- 3-state cycle wraps, and an ISO date rolls over months properly (`3<C-y>`
---- on `2026-08-30` is `2026-09-02`, not day 33).
+--- 3-state cycle wraps. An ISO date takes the count in one go: days roll over
+--- months (`3<C-y>` on `2026-08-30` is `2026-09-02`, not day 33), and a month
+--- step keeps the day although a month on the way is shorter.
 ---
 --- The two fallbacks re-emit the count instead of swallowing it, since both
 --- keys mean something counted natively: `3<C-a>` increments a number by 3,
@@ -503,19 +504,11 @@ local function cycle_word_work(dir, number_key, own_key)
     end
 
     if cf("date") then
-      -- Re-read the line each step: `date.step` works off the text, and the
-      -- replacement can change its length (`2026-08-09` -> `2026-08-10`).
-      local stepped = false
-      for _ = 1, count do
-        local cur = Context.new(ctx.bufnr)
-        local s0, e0, repl = date.step(cur.line, cur.col0, dir)
-        if not s0 or not e0 then
-          break
-        end
-        vim.api.nvim_buf_set_text(cur.bufnr, cur.row0, s0, cur.row0, e0, { repl })
-        stepped = true
-      end
-      if stepped then
+      -- The whole count at once: month by month, Jan 31 would lose its 31 in
+      -- February and `2+` would end on Mar 28.
+      local s0, e0, repl = date.step(ctx.line, ctx.col0, dir * count)
+      if s0 and e0 then
+        vim.api.nvim_buf_set_text(ctx.bufnr, ctx.row0, s0, ctx.row0, e0, { repl })
         return
       end
     end

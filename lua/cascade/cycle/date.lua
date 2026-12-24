@@ -8,7 +8,9 @@
 --- into the next month. This finds the full date containing the cursor,
 --- works out which segment (year/month/day) the cursor sits on, and lets
 --- `os.time`/`os.date` normalize the result (leap years, month lengths, ...)
---- instead of hand-rolling calendar arithmetic.
+--- instead of hand-rolling calendar arithmetic. Only a month or year step into
+--- a month that is too short for the day needs a rule of its own: it stops at
+--- the last day of that month.
 
 local M = {}
 
@@ -51,14 +53,27 @@ local function segment_at(col0, s0)
   return "day"
 end
 
---- Step the year/month/day segment under `col0` by `dir`, normalized through
---- `os.time`/`os.date` (e.g. day 31 of a 30-day month rolls into the next
---- month; Feb 29 rolls into March in a non-leap target year).
+---@internal
+--- Number of days of a month; `month` may lie outside 1..12.
+---@param year integer
+---@param month integer
+---@return integer|nil # nil when `os.time` cannot represent it.
+local function days_in_month(year, month)
+  -- Day 0 of the next month is the last day of this one.
+  local epoch = os.time({ year = year, month = month + 1, day = 0, hour = 12 })
+  return epoch and tonumber(os.date("%d", epoch)) or nil
+end
+
+--- Step the year/month/day segment under `col0` by `delta`. Days count across
+--- month ends (Jan 31 + 1 day is Feb 1). Months and years keep the day, or take
+--- the last day of a shorter month (Jan 31 + 1 month is Feb 28/29, Feb 29 + 1
+--- year is Feb 28). Several months are one step, not a chain: Jan 31 + 2 months
+--- is Mar 31, a chain would have lost the 31 in February.
 ---@param line string
 ---@param col0 integer
----@param dir integer # 1 = +1, -1 = -1.
+---@param delta integer # how far, negative for backward.
 ---@return integer|nil s0, integer|nil e0, string|nil replacement
-function M.step(line, col0, dir)
+function M.step(line, col0, delta)
   local s0, e0, text = M.span(line, col0)
   if not s0 then
     return nil, nil, nil
@@ -72,7 +87,14 @@ function M.step(line, col0, dir)
   -- Noon avoids DST-transition edge cases shifting the calendar day.
   local t = { year = tonumber(y), month = tonumber(mo), day = tonumber(d), hour = 12 }
   local seg = segment_at(col0, s0)
-  t[seg] = t[seg] + dir
+  t[seg] = t[seg] + delta
+  if seg ~= "day" then
+    local last = days_in_month(t.year, t.month)
+    if not last then
+      return nil, nil, nil
+    end
+    t.day = math.min(t.day, last)
+  end
   -- os.time returns nil for a date it cannot represent (e.g. pre-1970 on
   -- some platforms); os.date("*t", nil) defaults to "now", which would
   -- silently replace the date instead of leaving it untouched.
