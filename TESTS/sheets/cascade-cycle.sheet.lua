@@ -1,6 +1,6 @@
 -- Live check: the global cycle in a code buffer (task cascade.nvim/testblatt-bindings-checkliste; section 6 of
 -- ALL/manual-test-checklists/cascade.md, the bindings checklist's <C-y>, <C-x>, +, -, <leader>cP, <C-M-y>, <C-M-x>).
--- The keys are fed below the terminal's decoder: whether a terminal sends <C-M-y> at all is a question for a person.
+-- The keys are fed below the terminal's decoder: the bytes a terminal sends for <C-M-y> are in cascade-raw-keys.
 return {
   id = "cascade.cycle",
   feature = "cascade.cycle",
@@ -97,8 +97,5 @@ return {
     { expect = [[vim.deep_equal(_G.asked, { "true", "false" })]], note = "with the values of the group" },
     { expect = [[_G.text() == "false"]], note = "and the pick lands" },
     { expect = [[vim.fn.maparg("<leader>cp", "n") == ""]], note = "the default <leader>cp is free in this config" },
-  },
-  manual = {
-    "In a real terminal, with the real keyboard layout, <C-M-y> and <C-M-x> arrive as keys (AltGr may swallow them)",
   },
 }
