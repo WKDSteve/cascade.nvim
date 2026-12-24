@@ -207,6 +207,13 @@ function M.check()
   else
     info("strings: disabled")
   end
+
+  -- markdown.nvim is optional: it lets o/O add a row in a markdown table.
+  if pcall(require, "markdown.core.table_mode") then
+    ok("markdown.nvim found: o/O in a markdown table adds a row")
+  else
+    info("markdown.nvim not installed: o/O in a markdown table opens a plain line")
+  end
 end
 
 return M
