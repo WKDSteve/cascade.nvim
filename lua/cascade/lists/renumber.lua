@@ -338,6 +338,15 @@ function M.run(bufnr, row0, opts)
       break
     end
   end
+  -- The scan also passed lines that are no sibling: the paragraph the list
+  -- follows without a blank line, a nested item. The run starts at an item.
+  while first < row0 do
+    local m = item_at(first)
+    if m and m.kind == cur.kind and #m.indent == indent_w then
+      break
+    end
+    first = first + 1
+  end
 
   local start_m = item_at(first)
   if not start_m then

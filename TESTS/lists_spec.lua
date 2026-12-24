@@ -915,4 +915,13 @@ return function(H)
   end
 
   cfg.setup({})
+
+  -- renumber.run: a list right below a paragraph is a list, too
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "Steps:", "1. a", "2. b", "2. c" })
+  require("cascade.lists.renumber").run(buf, 2, lopts)
+  eq_lines(
+    vim.api.nvim_buf_get_lines(buf, 0, -1, false),
+    { "Steps:", "1. a", "2. b", "3. c" },
+    "renumber.run: a paragraph above the list"
+  )
 end
