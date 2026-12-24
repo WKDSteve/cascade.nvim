@@ -247,4 +247,55 @@ return function(H)
   opts = cfg.get("lists")
   check("c) x)", save, "c) d)", "only letters enabled")
   cfg.setup({})
+  opts = cfg.get("lists")
+
+  -- Cycling the type of one item: a step and back again, and the whole ring in
+  -- both directions (a bullet has no number, the siblings give it back).
+  ---@param before string
+  ---@param row integer
+  ---@param dir integer
+  ---@param next_marker string
+  ---@param whole_ring boolean
+  local function ring(before, row, dir, next_marker, whole_ring)
+    local plain = items(before)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, plain)
+    vim.api.nvim_win_set_cursor(0, { row, 0 })
+    local msg = ("cycle type: row %d of %s, "):format(row, before)
+    cycle_type.cycle(Context.new(buf), opts, dir)
+    local stepped = vim.deepcopy(plain)
+    stepped[row] = next_marker .. " x"
+    eq_lines(get(), stepped, msg .. "one step")
+    cycle_type.cycle(Context.new(buf), opts, -dir)
+    eq_lines(get(), plain, msg .. "and back")
+    for _, d in ipairs(whole_ring and { 1, -1 } or {}) do
+      for _ = 1, #opts.cycle do
+        cycle_type.cycle(Context.new(buf), opts, d)
+      end
+      eq_lines(get(), plain, msg .. "the whole ring, " .. d)
+    end
+  end
+  ring("a) b) c)", 3, 1, "III.", true)
+  ring("a) b) c)", 3, -1, "3.", true)
+  ring("a) b) c)", 2, 1, "II.", true)
+  ring("c) d)", 1, 1, "III.", false)
+  ring("c) d)", 2, 1, "IV.", true)
+  ring("h) i)", 2, 1, "IX.", true)
+  ring("a) b) c) d) e)", 5, 1, "V.", true)
+  ring("A) B) C)", 3, 1, "III.", true)
+  ring("a) b) c) d) e)", 3, 1, "III.", true)
+  ring("I. II.", 2, -1, "b)", true)
+  ring("i. ii.", 2, -1, "b)", true)
+  -- `i)` has no entry of its own, and a single `c)` is Roman: on from the first entry.
+  check("i) ii)", function()
+    cycle_type.cycle(Context.new(buf), opts, 1)
+  end, "* ii)", "cycle type")
+  check("c)", function()
+    cycle_type.cycle(Context.new(buf), opts, 1)
+  end, "*", "cycle type")
+  -- Both cases in the ring: each entry is what it says.
+  opts = vim.tbl_extend("force", opts, { cycle = { "-", "a)", "A." } })
+  check("a) b)", function()
+    cycle_type.cycle(Context.new(buf), opts, 1)
+  end, "A. b)", "cycle type")
+  opts = cfg.get("lists")
 end

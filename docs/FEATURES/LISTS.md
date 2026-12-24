@@ -80,7 +80,10 @@ state. Dot-repeatable, visual-range variant included.
 ## Cycle list type
 
 Steps the marker at the cursor forward/backward through
-`lists.cycle` (default `- * + 1. a) I.`). Dot-repeatable.
+`lists.cycle` (default `- * + 1. a) I.`). Dot-repeatable. The `c)` of
+`a) b) c)` is read as the letter it is (see "Roman & alpha markers") and goes to
+`III.`; on the way back it takes the case of its siblings. A shape that is not in
+the ring, like `i)`, goes on from the first entry.
 
 - **Module:** `lists/cycle_type.lua` (`M.cycle`)
 - **Config:** `lists.features.cycle_type`, `lists.cycle`
@@ -208,8 +211,9 @@ renumberer. Opt-in via `lists.types` (ambiguous with plain letters, so not
 on by default); order in `types` decides when several kinds are enabled.
 
 `c d i l m v x` are both. With both kinds enabled the other items of the list
-decide, the same way for renumber (also on save), shift, sort, reverse and
-continue. Items of one level with the same delimiter and case belong together:
+decide, the same way for renumber (also on save), shift, sort, reverse, continue
+and the type cycle. Items of one level with the same delimiter and case belong
+together:
 
 1. The first marker that can only be one kind: `h) i)` are letters, `i) ii)`
    are Roman numerals.
