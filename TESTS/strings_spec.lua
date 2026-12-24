@@ -279,4 +279,51 @@ return function(H)
   eq(#strings.filetypes(), 0, "disabled: no filetypes")
   eq(#vim.api.nvim_get_autocmds({ group = "cascade_strings" }), 0, "disabled: no FileType trigger")
   require("cascade").setup({})
+
+  -- Python bytes and u"" cannot be f-strings. The converter reads one node, a stand-in does without the parser.
+  do
+    local ts = vim.treesitter
+    local real_parser, real_node = ts.get_parser, ts.get_node
+    local pybuf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(pybuf)
+    ts.get_parser = function()
+      return { parse = function() end }
+    end
+    ts.get_node = function()
+      local len = #vim.api.nvim_get_current_line()
+      return {
+        type = function()
+          return "string"
+        end,
+        range = function(_, bytes)
+          if bytes then
+            return 0, 0, 0, 0, len, len
+          end
+          return 0, 0, 0, len
+        end,
+        start = function()
+          return 0, 0, 0
+        end,
+        end_ = function()
+          return 0, len, len
+        end,
+        parent = function() end,
+      }
+    end
+    local got = {}
+    local ok, err = pcall(function()
+      for _, text in ipairs({ 'b"{a}"', 'rb"{a}"', 'Br"{a}"', 'u"{a}"', '"{a}"', 'r"{a}"' }) do
+        vim.api.nvim_buf_set_lines(pybuf, 0, -1, false, { text })
+        require("cascade.strings").python_fstring(pybuf)
+        got[text] = vim.api.nvim_get_current_line()
+      end
+    end)
+    ts.get_parser, ts.get_node = real_parser, real_node
+    H.ok(ok, tostring(err))
+    for _, text in ipairs({ 'b"{a}"', 'rb"{a}"', 'Br"{a}"', 'u"{a}"' }) do
+      H.eq(got[text], text, "fstring: " .. text .. " stays")
+    end
+    H.eq(got['"{a}"'], 'f"{a}"', "fstring: a plain string is converted")
+    H.eq(got['r"{a}"'], 'fr"{a}"', "fstring: a raw one, too")
+  end
 end
