@@ -5,7 +5,7 @@ manager. The README carries the lazy.nvim spec only — everything else is here.
 
 ## Requirements
 
-- **Neovim 0.9+**
+- **Neovim 0.11+**
 - **[lib.nvim](https://github.com/WKDSteve/lib.nvim)** — a *required*
   dependency, not a soft one.
 
