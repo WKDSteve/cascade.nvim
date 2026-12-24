@@ -48,6 +48,12 @@ function M.cr(ctx, opts)
   end
 
   -- Continue: split the line at the cursor and prefix the tail with the next marker.
+  -- Before the text there is nothing to split into two items: continuing there
+  -- made `1.` / `2.  foo` of `1. foo`. A plain line break it is.
+  if ctx.col0 < #ctx.line - #m.text then
+    return false
+  end
+
   local before = ctx.line:sub(1, ctx.col0)
   local after = ctx.line:sub(ctx.col0 + 1)
   local prefix = marker.render(marker.advance(m, opts))
