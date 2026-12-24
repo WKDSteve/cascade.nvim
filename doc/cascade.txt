@@ -473,11 +473,16 @@ have `telescope-ui-select.nvim` (or `dressing.nvim`, `fzf-lua`'s register,
 On an ISO date (`YYYY-MM-DD`) under the cursor, +/- (and <C-y>/<C-x>) step the
 year/month/day segment the cursor is on, normalizing through Lua's
 `os.time`/`os.date` -- so incrementing the last day of a month rolls into the
-next one instead of producing an invalid date. Native <C-a>/<C-x> can't do
+next one instead of producing an invalid date. A month or year step keeps the
+day, or takes the last day of a month that is shorter; a count is one step of
+that size. Native <C-a>/<C-x> can't do
 this: it only sees the numeric island touching the cursor and misreads the
 "-" before it as a minus sign. >
     2024-01-31   +  (cursor on "31")  ->  2024-02-01
     2024-01-31   -  (cursor on "2024")  ->  2023-01-31
+    2024-01-31   +  (cursor on "01")  ->  2024-02-29
+    2024-01-31  2+  (cursor on "01")  ->  2024-03-31
+    2024-02-29   +  (cursor on "2024")  ->  2025-02-28
 <
 Set `cycle.features.date = false` to turn this off and fall back to the
 native (date-unaware) behavior.

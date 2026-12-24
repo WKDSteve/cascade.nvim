@@ -75,7 +75,7 @@ return function(H)
   eq(day_repl, "2024-02-01", "date.step: day rolls over past the end of the month")
 
   local _, _, month_repl = date.step("2024-01-31", 5, 1) -- cursor on "01" (month)
-  eq(month_repl, "2024-03-02", "date.step: month rolls over, day normalizes via a leap Feb")
+  eq(month_repl, "2024-02-29", "date.step: a month step stops at the end of a leap February")
 
   local _, _, year_repl = date.step("2024-01-31", 0, 1) -- cursor on "2024" (year)
   eq(year_repl, "2025-01-31", "date.step: year increments, day/month unaffected")
@@ -84,7 +84,31 @@ return function(H)
   eq(year_back, "2023-01-31", "date.step: year decrements")
 
   local _, _, leap_repl = date.step("2024-02-29", 0, 1) -- Feb 29 into a non-leap year
-  eq(leap_repl, "2025-03-01", "date.step: year increment across a leap-day rolls into March")
+  eq(leap_repl, "2025-02-28", "date.step: a year step from a leap day stays in February")
+
+  -- Months and years stop at the end of a shorter month, days count across it.
+  local YEAR, MONTH, DAY = 0, 5, 8
+  for _, c in ipairs({
+    { "2023-01-31", MONTH, 1, "2023-02-28" },
+    { "2024-03-31", MONTH, -1, "2024-02-29" },
+    { "2023-03-31", MONTH, -1, "2023-02-28" },
+    { "2024-05-31", MONTH, 1, "2024-06-30" },
+    { "2024-01-31", MONTH, 2, "2024-03-31" },
+    { "2024-01-31", MONTH, 3, "2024-04-30" },
+    { "2024-12-31", MONTH, 2, "2025-02-28" },
+    { "2024-01-31", MONTH, -2, "2023-11-30" },
+    { "2023-02-28", MONTH, 1, "2023-03-28" },
+    { "2024-12-15", MONTH, 1, "2025-01-15" },
+    { "2024-01-15", MONTH, -1, "2023-12-15" },
+    { "2024-02-29", YEAR, -1, "2023-02-28" },
+    { "2024-02-29", YEAR, 4, "2028-02-29" },
+    { "2024-02-28", DAY, 2, "2024-03-01" },
+    { "2024-03-01", DAY, -1, "2024-02-29" },
+    { "2024-12-31", DAY, 1, "2025-01-01" },
+  }) do
+    local _, _, got = date.step(c[1], c[2], c[3])
+    eq(got, c[4], ("date.step: %s, column %d, %+d"):format(c[1], c[2], c[3]))
+  end
 
   eq(select(1, date.step("plain text", 0, 1)), nil, "date.step: nil when not on a date")
 
@@ -114,6 +138,14 @@ return function(H)
   cascade.decrement()
   flush()
   eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "due: 2024-01-31", "- undoes it back to the last day of January")
+
+  -- A count is one step: month by month, the 31 would be lost in February.
+  vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "due: 2024-01-31" })
+  vim.api.nvim_win_set_cursor(0, { 1, #"due: 2024-" }) -- on the month
+  vim.keymap.set("n", "<F13>", cascade.increment, { buffer = ebuf })
+  vim.api.nvim_feedkeys(vim.keycode("2<F13>"), "mtx", false)
+  vim.keymap.del("n", "<F13>", { buffer = ebuf })
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "due: 2024-03-31", "2+ on a month keeps the 31st")
 
   -- features.date = false disables it; a date's day segment then falls
   -- through to native <C-a>, which misreads the preceding "-" as a minus

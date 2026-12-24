@@ -87,6 +87,12 @@ Steps the year/month/day segment of an ISO date (`YYYY-MM-DD`) under the
 cursor, with calendar-aware rollover (respects days-per-month, leap
 years). Checked before the word-cycle group match.
 
+- **Day:** counts across month ends, `2024-01-31` + 1 is `2024-02-01`.
+- **Month and year:** keep the day; if the target month is shorter, its last
+  day is taken. `2024-01-31` + 1 month is `2024-02-29`, `2024-02-29` + 1 year is
+  `2025-02-28`.
+- **Count:** one step of that size, so `2024-01-31` + 2 months is `2024-03-31`.
+
 - **Module:** `cycle/date.lua` (`M.span`, `M.step`)
 - **Config:** `cycle.features.date`
 

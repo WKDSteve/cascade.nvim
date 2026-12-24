@@ -73,8 +73,9 @@ because the useful one does:
 - **Cycle** (`<C-y>`/`<C-x>`/`+`/`-`): `N` takes N steps. Stepping rather
   than jumping keeps every group kind right with one rule — a 2-state
   toggle lands where its parity says (`2<C-y>` on `true` is still `true`),
-  a 3-state cycle wraps, and an ISO date rolls over months (`3<C-y>` on
-  `2026-08-30` gives `2026-09-02`, not day 33).
+  a 3-state cycle wraps. An ISO date takes N as one step: days roll over
+  months (`3<C-y>` on `2026-08-30` gives `2026-09-02`, not day 33), months and
+  years stop at the end of a shorter month.
   The two native fallbacks re-emit the count instead of swallowing it, so
   `3<C-y>` on a number is `<C-a>` three times and on nothing cyclable it is
   a three-line scroll.
