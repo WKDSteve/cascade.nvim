@@ -378,8 +378,8 @@ return function(H)
     )
 
     -- ... and to continuation.
-    local ctx = require("cascade.core.context").new(b)
     vim.api.nvim_win_set_cursor(0, { 1, 6 })
+    local ctx = require("cascade.core.context").new(b)
     ok(require("cascade.lists.continue").cr(ctx, lopts), "defaults: <CR> continues a list cycle_type produced")
 
     -- The same defaults pair is fine for `lists.forms` (block rotation),
