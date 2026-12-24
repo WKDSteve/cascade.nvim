@@ -71,6 +71,7 @@ each page answers.
 - [Integrations](docs/integrations.md) — the optional context-menu bridge, and why cycle/sequence/transpose are left out of it.
 - [Health check](docs/health.md) — what `:checkhealth cascade` reports, line by line.
 - [Contributing](docs/CONTRIBUTING.md) — ground rules and project layout.
+- [Glossary](docs/GLOSSARY.md) — the words this plugin uses, with references.
 - [Feedback](https://github.com/WKDSteve/cascade.nvim/issues) — bugs, features, usage questions; broader discussion fits the [discussions board](https://github.com/WKDSteve/cascade.nvim/discussions).
 
 `:help cascade` is the same reference inside the editor.
