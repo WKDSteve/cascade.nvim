@@ -58,7 +58,7 @@ function M.cycle(ctx, opts, dir)
   end
   vim.api.nvim_buf_set_lines(ctx.bufnr, ctx.row0, ctx.row0 + 1, false, { new })
   if renumber.at(opts, "edit") and spec.kind ~= "unordered" then
-    local ok, err = pcall(renumber.run, ctx.bufnr, ctx.row0, opts)
+    local ok, err = pcall(renumber.run, ctx.bufnr, ctx.row0, opts, spec.kind)
     if not ok then
       notify.warn("renumber failed: " .. tostring(err))
     end
