@@ -89,7 +89,9 @@ local function next_token(text, init, types, kind_lock)
       return nil
     end
     local after = text:sub(e + 1, e + 1)
-    if after == "" or after:match("^%s$") then
+    -- `%w` knows ASCII only: the `e` of `Größe.` is the end of a word
+    local in_word = s > 1 and text:byte(s - 1) >= 128
+    if not in_word and (after == "" or after:match("^%s$")) then
       if kind_lock then
         local v = value_of(kind_lock, tok)
         if v then
