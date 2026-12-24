@@ -207,8 +207,9 @@ the affected list block; outside a list it's a plain `:move` + reindent.
 
 Converts between integer position and `I. II. III.` (roman) or `a) b) c)`
 (alpha) marker text, cleanly encapsulated for use by the marker parser and
-renumberer. Opt-in via `lists.types` (ambiguous with plain letters, so not
-on by default); order in `types` decides when several kinds are enabled.
+renumberer. On by default; leave them out of `lists.types` if a plain letter
+should not count as a marker. The order in `types` decides when several kinds
+are enabled.
 
 `c d i l m v x` are both. With both kinds enabled the other items of the list
 decide, the same way for renumber (also on save), shift, sort, reverse, continue
@@ -230,7 +231,7 @@ their delimiter (`1. 2) 3.`).
 - **Module:** `lists/letters.lua` (`M.prefer`, `M.reader`, `M.parse_row`, `M.group`)
 - **Module:** `lists/roman.lua` (`M.to_roman`, `M.to_int`), `lists/alpha.lua` (`M.to_int`, `M.to_alpha`)
 - **Module:** `lists/kinds.lua` (the per-kind codec table `digit`/`ascii`/`roman` that marker parsing, advancing, shape values and sequence renumbering share; a new ordered kind is one entry there)
-- **Config:** `lists.types` (`"ascii"`, `"roman"` opt-in alongside `"unordered"`/`"digit"`)
+- **Config:** `lists.types` (default: `"unordered"`, `"digit"`, `"roman"`, `"ascii"`)
 
 ## Custom per-filetype markers
 

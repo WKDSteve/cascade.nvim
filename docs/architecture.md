@@ -90,10 +90,11 @@ two parsers. See [`FEATURES/SEQUENCE.md`](FEATURES/SEQUENCE.md).
   "treesitter"` is opt-in for the one case a line scan is genuinely blind to
   (a `- flag` inside a fenced code block), and every check there is
   `pcall`-wrapped so a missing parser degrades to the default behaviour.
-- **No `CursorMoved`/`TextChanged` autocmds.** All work is triggered by
-  explicit keys or commands. The three autocmds cascade does register are
-  listed in [`BINDINGS.md`](BINDINGS.md#autocommands), and all three are
-  idempotent — their augroups are cleared on every `setup()`.
+- **No `CursorMoved` autocmds.** Work is triggered by explicit keys or
+  commands; the exception is the `strings` domain, which by default converts on
+  `InsertLeave`/`TextChanged`. The autocmds cascade registers are listed in
+  [`BINDINGS.md`](BINDINGS.md#autocommands); they are idempotent — their
+  augroups are cleared on every `setup()`.
 - **`pcall` around every buffer mutation**, one context object per action,
   memoized patterns.
 - **Dot-repeat** goes through `util/dotrepeat.lua`, an `operatorfunc`

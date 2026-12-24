@@ -39,7 +39,7 @@ require("cascade").setup({
       "latex", "norg", "org", "rst", "asciidoc", "asciidoctor", "typst",
       "quarto", "pandoc", "vimwiki", "gitcommit", "mail",
     },
-    types = { "unordered", "digit" },        -- detection order; "ascii"/"roman" are opt-in
+    types = { "unordered", "digit", "roman", "ascii" }, -- detection order
     unordered_markers = { "-", "*", "+" },
     per_filetype_patterns = {},              -- custom markers, tried before `types`
     cycle = { "-", "*", "+", "1.", "a)", "I." },  -- cycle_type (single line)
@@ -122,7 +122,7 @@ unconditionally. Everything ignored or degraded is listed again under
 | `lists.enable` | boolean | Master switch for the list domain. |
 | `lists.features` | table | Per-feature on/off: `continue`, `checkbox`, `cycle_type`, `rotate`, `shift`, `sort`, `reverse`, `strip`, `indent`, `move`, `bullet_toggle`, `number_toggle`, `checkbox_toggle`. A missing key counts as enabled. `bullet_toggle` also gates `<A-*>`. |
 | `lists.filetypes` | string[] | Filetypes the list keys attach to. Actions no-op on a line without a marker, so a broad list is harmless. |
-| `lists.types` | string[] | Enabled marker kinds in detection order: `"unordered"`, `"digit"`, `"ascii"`, `"roman"`. `ascii`/`roman` are opt-in because a lone letter is ambiguous; with both enabled the other items of the list decide (`c) d)` are letters, `i) ii)` Roman numerals), and for a single item the order in `types`. |
+| `lists.types` | string[] | Enabled marker kinds in detection order: `"unordered"`, `"digit"`, `"ascii"`, `"roman"`. All four are enabled by default; leave out `ascii`/`roman` if a lone letter should not count as a marker. With both enabled the other items of the list decide (`c) d)` are letters, `i) ii)` Roman numerals), and for a single item the order in `types`. |
 | `lists.unordered_markers` | string[] | Accepted bullet characters. |
 | `lists.per_filetype_patterns` | table<string, string[]> | Custom, non-incrementing marker patterns per filetype, tried before the built-in kinds — e.g. LaTeX's `\item`. Each pattern needs exactly two Lua-pattern captures (marker token, then the rest after the separating whitespace): `"^(\\item)%s(.*)$"`. Matches are always an "unordered" kind. |
 | `lists.cycle` | string[] | Marker shapes `cycle_type` steps through, one line at a time. Templates: `a`/`A` = alpha, `i`/`I` = roman. |

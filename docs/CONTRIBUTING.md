@@ -22,8 +22,10 @@ require("cascade").setup({ keymaps = { preset = true } })
   cannot fall back does not belong in a keymap that shadows a native key.
 - Every buffer mutation goes through `pcall`. A malformed line must leave the
   buffer as it was, not half-rewritten.
-- No Treesitter, no `CursorMoved` / `TextChanged` autocmds. Line scan on demand
-  is the deliberate ceiling — see [`architecture.md`](architecture.md).
+- No `CursorMoved` autocmds and no Treesitter dependency for the line-based
+  domains; line scan on demand is the deliberate ceiling. The `strings` domain
+  is the exception (Treesitter, `InsertLeave` / `TextChanged`) — see
+  [`architecture.md`](architecture.md).
 - Commands are registered through `lib.nvim.bindings.usercmd.composer`, never
   with a bare `nvim_create_user_command`.
 - Descriptive commit messages.
