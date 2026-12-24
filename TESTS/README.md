@@ -47,6 +47,7 @@ skip.
 | `shape_cycle_type_spec.lua`   | `lists/shape.lua`'s template decoding and `lists/cycle_type.lua`'s per-item marker rotation, including the `types`-order ambiguity between `ascii` and `roman`. |
 | `dispatch_move_spec.lua`      | `cascade.dispatch`'s handler chain and native fallback, `lists/move.lua`'s range move, `lists/checkbox.lua`'s unknown-state branch. |
 | `lists_spec.lua`              | Checkbox, quick_toggle, renumber (run/tree/all), transforms, indent, move. |
+| `list_children_spec.lua`      | `sort` and `reverse` take nested items and wrapped lines along; blank lines stay between the items. |
 | `cycle_spec.lua`              | Word / boolean cycle, `+`/`-` increment/decrement, pack resolution.      |
 | `transpose_spec.lua`          | Char/selection swap.                                                     |
 | `sequence_spec.lua`           | Selection renumber: scanner (kind lock, start mode, prose boundaries), `range`/`span`, config + command wiring. |
