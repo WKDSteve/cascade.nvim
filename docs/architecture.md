@@ -49,7 +49,7 @@ cascade.nvim/
     dispatch/init.lua     -- try handlers in order -> native fallback
     lists/                -- marker, continue, renumber, checkbox, quick_toggle,
                              cycle_type, indent, move, transform, shape, format,
-                             roman, alpha
+                             roman, alpha, letters (letter or Roman numeral)
     cycle/                -- token, word_cycle, date, letter, packs/
     sequence/renumber.lua -- ordinals inside a selection (no marker parsing)
     transpose/            -- char, word

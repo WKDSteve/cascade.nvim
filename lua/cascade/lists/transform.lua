@@ -10,6 +10,7 @@
 --- out of order); `reverse` does the same.
 --- Items at a deeper indent are skipped so nested lists stay intact.
 
+local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local shape = require("cascade.lists.shape")
 
@@ -278,34 +279,22 @@ end
 ---@param opts CascadeListOpts
 ---@return CascadeMarker|nil base, integer[] rows, CascadeMarker[] items, integer count
 local function collect(bufnr, srow, erow, opts)
-  local base = first_item(bufnr, srow, erow, opts)
-  if not base then
+  local _, first = first_item(bufnr, srow, erow, opts)
+  if not first then
     return nil, {}, {}, 0
   end
+  local item_at = letters.reader(bufnr, srow, erow, opts)
+  local base = item_at(first)
+  ---@cast base CascadeMarker
   local base_indent = #base.indent
   local rows, items = {}, {}
   local k = 0
   for r = srow, erow do
-    local l = line_at(bufnr, r)
-    local m = l and marker.parse(l, opts)
+    local m = item_at(r)
     if m and #m.indent == base_indent then
       k = k + 1
       rows[k] = r
       items[k] = m
-    end
-  end
-  -- `c)` alone reads as Roman 100. One sibling that can only be a letter makes
-  -- it the third letter, the rule of `cascade.lists.shift`.
-  if base.kind == "ascii" or base.kind == "roman" then
-    local letters = false
-    for i = 1, k do
-      letters = letters or items[i].kind == "ascii"
-    end
-    if letters then
-      for i = 1, k do
-        items[i] = marker.parse(line_at(bufnr, rows[i]) or "", opts, "ascii") or items[i]
-      end
-      base = items[1]
     end
   end
   return base, rows, items, k

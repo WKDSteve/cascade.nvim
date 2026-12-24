@@ -183,11 +183,11 @@ end
 --- back as roman instead of the 9th letter (see config/DEFAULTS.lua). Left
 --- to that order alone, a plain ascii-lettered list ("a) b) c) d) ...")
 --- would have its own 3rd item silently reinterpreted as roman the moment
---- it reaches "c". `prefer_kind` lets a caller that already knows which
---- kind THIS list established (`renumber.tree` tracks it per indent width)
---- break the tie the other way for one call, without changing the global
---- default order for anything else that parses a single line in isolation
---- (cycling, the facade commands, ...).
+--- it reaches "c". `prefer_kind` lets a caller that already knows the kind
+--- of THIS list (`cascade.lists.letters` reads it off the siblings) break the
+--- tie the other way for one call, without changing the global default order
+--- for anything else that parses a single line in isolation (cycling, the
+--- facade commands, ...).
 ---@param line string
 ---@param opts CascadeListOpts
 ---@param prefer_kind CascadeMarkerKind|nil

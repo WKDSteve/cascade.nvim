@@ -48,6 +48,7 @@ skip.
 | `dispatch_move_spec.lua`      | `cascade.dispatch`'s handler chain and native fallback, `lists/move.lua`'s range move, `lists/checkbox.lua`'s unknown-state branch. |
 | `lists_spec.lua`              | Checkbox, quick_toggle, renumber (run/tree/all), transforms, indent, move. |
 | `list_children_spec.lua`      | `sort` and `reverse` take nested items and wrapped lines along; blank lines stay between the items; the first number stays. |
+| `letters_spec.lua`            | `c)` as a letter or a Roman numeral: one rule for renumber, save, shift, sort, reverse, move and continue. |
 | `cycle_spec.lua`              | Word / boolean cycle, `+`/`-` increment/decrement, pack resolution.      |
 | `transpose_spec.lua`          | Char/selection swap.                                                     |
 | `sequence_spec.lua`           | Selection renumber: scanner (kind lock, start mode, prose boundaries), `range`/`span`, config + command wiring. |
