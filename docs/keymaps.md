@@ -46,6 +46,20 @@ instead, which keeps the rest of the preset intact. See
 
 ## The actions
 
+The `keymaps.globals` / `keymaps.list` override keys are action names, which
+differ from the function names below in a few cases:
+
+| Action name | Function or key it binds |
+| --- | --- |
+| `continue` | `cr` |
+| `continue_literal` | `cr_literal` |
+| `open_below` / `open_above` | `o` / `O` |
+| `indent_insert` / `dedent_insert` | `<C-t>` / `<C-d>` (insert mode) |
+| `move_up_insert` / `move_down_insert` | move the line in insert mode |
+
+A `_visual` function has no action name of its own: it is bound by the action
+without the suffix (`sort` covers both `sort` and `sort_visual`).
+
 | Function | Mode | Action |
 | --- | --- | --- |
 | `cr` | i | Continue list / delete empty bullet |

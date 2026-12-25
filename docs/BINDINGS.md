@@ -111,7 +111,10 @@ stops mattering.
 
 ### Buffer-local
 
-Buffer-local, bound per `lists.filetypes`.
+Buffer-local, bound per `lists.filetypes`. To override one through
+`keymaps.list`, use its action name: `continue`, `continue_literal`,
+`open_below` and `open_above` for the first four rows, otherwise the name in the
+`action` column without any `_visual` suffix.
 
 | lhs | mode | action | feature | desc |
 | --- | --- | --- | --- | --- |
