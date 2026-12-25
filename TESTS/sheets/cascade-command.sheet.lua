@@ -2,7 +2,7 @@
 -- ALL/manual-test-checklists/cascade.md).
 return {
   id = "cascade.command",
-  title = "cascade.nvim: :Cascade completes, takes levels and a range, ignores a bang it has no use for",
+  title = "cascade.nvim: :Cascade completes, takes levels and a range, refuses a bang it has no use for",
   task = "cascade.nvim/manual-checklist-run",
   steps = {
     { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.setup()]] },
@@ -37,9 +37,11 @@ return {
 
     { lua = [[_G.fresh("markdown", "- [ ] a", "- [x] b")]] },
     { keys = ":Cascade! strip<CR>" },
-    { expect = [[_G.text() == "- a\n- b"]], note = "a bang on strip is ignored, no error" },
+    { wait = [[_G.noted("no ! allowed: :Cascade strip")]], note = "a bang on strip is refused" },
+    { expect = [[_G.text() == "- [ ] a\n- [x] b"]], note = "and nothing is changed" },
     { lua = [[_G.fresh("markdown", "- a", "- b")]] },
     { keys = ":Cascade! indent<CR>" },
-    { expect = [[_G.text() == "    - a\n- b"]], note = "a bang on indent too" },
+    { wait = [[_G.noted("no ! allowed: :Cascade indent")]], note = "a bang on indent too" },
+    { expect = [[_G.text() == "- a\n- b"]] },
   },
 }

@@ -15,7 +15,7 @@ the examples.
 not `:Cascade rotate!` — Vim's `!` always binds to the command name itself,
 so collapsing the old `:CascadeRotate`/`:CascadeSort`/… family into one verb
 moved it there. Subcommands that have no backward direction (`reverse`,
-`strip`, `indent`, `dedent`, `renumber`) ignore a bang if you type one.
+`strip`, `indent`, `dedent`, `renumber`) refuse a bang and change nothing.
 
 **The list transforms are range-aware, the cycle subcommands are not.**
 Without a range, `rotate`/`sort`/`reverse`/`strip`/`indent`/`dedent`/`renumber`
