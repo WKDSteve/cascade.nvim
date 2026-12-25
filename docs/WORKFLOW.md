@@ -71,7 +71,7 @@ per-action commands (`:CascadeRotate`, `:CascadeSort`, …) into one
 `:Cascade <subcommand>` moved the bang to where Vim's parser actually
 expects it, on the command name itself. `:Cascade sort` / `:Cascade!
 sort` is the A–Z / Z–A pair; the un-negatable ones (`reverse`, `strip`,
-`indent`, `dedent`, `renumber`) simply ignore a bang if you type one.
+`indent`, `dedent`, `renumber`) refuse a bang and change nothing.
 
 ## Global vs. filetype-scoped: don't expect lists behavior outside prose
 
