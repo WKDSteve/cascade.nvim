@@ -200,7 +200,8 @@ Registered by `setup()`.
 | `FileType` | `cascade_list_format` | `lists.filetypes` | `lists.continue.hanging_indent` | Set `formatlistpat`/`formatoptions` for `gq` hanging indent |
 | `BufWritePre` | `cascade_renumber_save` | `*` | `"save" in lists.renumber.on` | Renumber ordered lists on save (`pcall`-wrapped, so a renumbering bug can't block the write) |
 | `FileType` | `cascade_strings` | the strings domain's filetypes | `strings.enable` and at least one converter on | Bind the buffer-local strings triggers below |
-| `strings.on` (`InsertLeave`, `TextChanged`) | `cascade_strings_{buf}` | buffer-local | bound by the row above | Convert the string literal at the cursor, one tick deferred (`cascade.strings.convert`) |
+| `strings.on` (`InsertLeave`, `TextChanged`) | `cascade_strings_triggers` | buffer-local | bound by the row above | Convert the string literal at the cursor, one tick deferred (`cascade.strings.convert`) |
+| `BufWipeout` | `cascade_strings_triggers` | buffer-local | bound with the row above | Forget the strings domain's per-buffer state |
 
 Both `FileType` autocmds also apply immediately, once, to whatever buffer is
 already open with a matching filetype at `setup()` time — not just buffers
