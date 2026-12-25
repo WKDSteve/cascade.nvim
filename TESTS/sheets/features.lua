@@ -48,6 +48,12 @@ return {
     docs = "docs/FEATURES/LISTS.md",
   },
   {
+    id = "cascade.list-cycle-type",
+    title = "<leader>ct and <leader>cT change the marker type of one list item through lists.cycle",
+    surface = { "binding:<leader>ct", "binding:<leader>cT", "config:lists.cycle" },
+    docs = "docs/FEATURES/LISTS.md",
+  },
+  {
     id = "cascade.list-precision",
     title = 'With lists.precision = "treesitter" a list marker inside a code block is left alone',
     surface = { "config:lists.precision" },
