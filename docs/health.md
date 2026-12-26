@@ -66,7 +66,7 @@ renumber re-sequences lists`.
 ```
 OK    cycle: enabled (all filetypes), N own groups + M from packs
 INFO  packs: en, de, dev (order = precedence)
-INFO  number fallback: native <C-y>/<C-x> on numeric tokens
+INFO  number fallback: native <C-a>/<C-x> on numeric tokens
 ```
 
 The one that earns the command:

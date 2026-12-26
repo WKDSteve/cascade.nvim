@@ -116,7 +116,9 @@ the key — the switch also applies to the action itself, so a key
 you bound manually via Variant B (`vim.keymap.set("n", "<leader>cl",
 cascade.rotate_form_next)`) would also silently do nothing. If a mapping
 feels dead, check `lists.features.*`/`cycle.features.*`/
-`transpose.features.*` before assuming the keymap itself is wrong —
+`transpose.features.*` before assuming the keymap itself is wrong (the
+commands `:Cascade rotate`/`sort`/`reverse`/`strip` are not switched off by
+them) —
 `:checkhealth cascade` reports enabled/disabled per domain, though not yet
 per individual feature.
 

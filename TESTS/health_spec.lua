@@ -485,4 +485,12 @@ return function(H)
 
   -- Leave the shared config in its default state for the specs that follow.
   cfg.setup({})
+  -- the number fallback is named with the keys it sends (`<C-y>` is a scroll in Neovim and increments nothing)
+  do
+    cfg.setup({ cycle = { number_fallback = true } })
+    local report = capture()
+    ok(has(report.info, "number fallback: native <C-a>/<C-x>"), "number fallback: the native keys")
+    ok(not has(report.info, "native <C-y>"), "... not the mapped one")
+    cfg.setup({})
+  end
 end

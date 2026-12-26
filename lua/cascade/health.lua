@@ -111,7 +111,7 @@ function M.check()
         or "packs: none — only cycle.groups is active"
     )
     if cyc.number_fallback then
-      info("number fallback: native <C-y>/<C-x> on numeric tokens")
+      info("number fallback: native <C-a>/<C-x> on numeric tokens")
     end
 
     -- A word may only live in one group of the effective set: `find_group`
