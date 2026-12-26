@@ -5,8 +5,11 @@ sync with `lua/cascade/bindings/`.
 
 The `feature` column refers to `lists.features.*` / `cycle.features.*` /
 `transpose.features.*` toggles (the sequence domain has a single
-`sequence.enable` switch instead). Disabling a feature drops its preset key and
-turns its action into a no-op.
+`sequence.enable` switch instead). Disabling a feature drops its preset keys. An
+action you bound by hand then skips that step: where it shadows a native key or
+command it still does the native thing, otherwise it does nothing. The
+`:Cascade` list commands (`rotate`, `sort`, `reverse`, `strip`) do not check
+these switches.
 
 Every mapping binds directly onto a facade action (`require("cascade").<action>`)
 — there is no `<Plug>` indirection. which-key (if installed) only labels the
@@ -30,7 +33,7 @@ Bound for every filetype.
 | `<C-x>` | n | `cycle_word_prev` | cycle.word | Decrement / cycle word. `N` = N steps |
 | `+` | n | `increment` | cycle.word | Increment / cycle word (native line-down otherwise) |
 | `-` | n | `decrement` | cycle.word | Decrement / cycle word (native line-up otherwise). `N` = N steps |
-| `<leader>cp` | n | `cycle_pick` | cycle.word | Pick a cycle-group value via `vim.ui.select` |
+| `<leader>cp` | n | `cycle_pick` | cycle.word | Pick a cycle-group value (`ui.kit.select` when ui.nvim is installed, else `vim.ui.select`) |
 | `<C-M-y>` | n | `cycle_char_next` | cycle.char | Step the char under the cursor through the alphabet, inside a word too. `N` = N places |
 | `<leader>cy` | n | `cycle_char_next` | cycle.char | The same action, on a key no terminal can fail to send (see below) |
 | `<C-M-x>` | n | `cycle_char_prev` | cycle.char | … backward. `N` = N places |
@@ -180,7 +183,7 @@ Full usage and examples: [`commands.md`](commands.md).
 | --- | --- | --- | --- | --- |
 | `:Cascade cycle list` | — | no | no | List the cycle groups in effect for this buffer (globals + this filetype's) |
 | `:Cascade cycle add` | `{values}` | no | no | Add a cycle group for this session: `:Cascade cycle add on,off,maybe` |
-| `:Cascade cycle remove` | `{value}` | no | no | Remove the runtime cycle group containing a value |
+| `:Cascade cycle remove` | `{value}` | no | no | Remove the last `cycle.groups` entry containing a value, for this session (packs and `per_filetype` groups are not touched) |
 | `:Cascade rotate` | `[next\|prev]` | yes (`:Cascade!`) | yes | Rotate list form (range-aware; `!` or `prev` = backward) |
 | `:Cascade sort` | — | yes (`:Cascade!`) | yes | Sort list A-Z (range-aware; `!` = Z-A) |
 | `:Cascade reverse` | — | no | yes | Reverse list order (range-aware) |
@@ -203,6 +206,6 @@ Registered by `setup()`.
 | `strings.on` (`InsertLeave`, `TextChanged`) | `cascade_strings_triggers` | buffer-local | bound by the row above | Convert the string literal at the cursor, one tick deferred (`cascade.strings.convert`) |
 | `BufWipeout` | `cascade_strings_triggers` | buffer-local | bound with the row above | Forget the strings domain's per-buffer state |
 
-Both `FileType` autocmds also apply immediately, once, to whatever buffer is
-already open with a matching filetype at `setup()` time — not just buffers
+The three `FileType` autocmds also apply immediately, once, to whatever buffer
+is already open with a matching filetype at `setup()` time — not just buffers
 opened afterward.
