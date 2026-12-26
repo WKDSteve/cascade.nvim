@@ -18,7 +18,7 @@ CONTENTS                                                     *cascade-contents*
 ==============================================================================
 1. INTRODUCTION                                          *cascade-introduction*
 
-cascade.nvim applies a single pattern to four feature domains:
+cascade.nvim applies a single pattern to five feature domains:
 
     detect the context under the cursor -> advance it one step -> fall back to
     the native key when nothing matches.
@@ -35,10 +35,13 @@ cascade.nvim applies a single pattern to four feature domains:
   - The transpose domain swaps a character or a word (or a same-line
     selection) with its left/right neighbor. It is global and
     filetype-agnostic.
+  - The strings domain converts the kind of the string literal at the cursor
+    when its contents ask for it (JS/TS template strings, Python f-strings,
+    opt-in Lua format), on |InsertLeave| and |TextChanged|. It needs a
+    Tree-sitter parser; see docs/FEATURES/STRINGS.md.
 
-Requires Neovim 0.11+. No Treesitter, no autocommand-per-keystroke; all work is
-triggered by explicit keys, guarded with pcall, and uses one context object per
-action.
+Requires Neovim 0.11+. The other four domains need no Treesitter, are
+triggered by explicit keys and use one context object per action.
 
 ==============================================================================
 2. SETUP                                                        *cascade-setup*
@@ -77,7 +80,8 @@ keys you like with a normal |vim.keymap.set()|:
                                       line-down (`+`'s own meaning) otherwise
     decrement                normal  cycle word / native decrement / native
                                       line-up (`-`'s own meaning) otherwise
-    cycle_pick                normal  pick a cycle-group value via vim.ui.select
+    cycle_pick                normal  pick a cycle-group value (ui.kit.select
+                                      with ui.nvim, else vim.ui.select)
     cycle_char_next          normal  step the char under the cursor through the
                                       alphabet, inside a word too
     cycle_char_prev          normal  the same, backward
@@ -155,8 +159,9 @@ not the subcommand: :Cascade! rotate (not :Cascade rotate!).
                     is refused. Deliberately NOT persisted -- the config file
                     stays the source of truth for groups worth keeping.
     :Cascade cycle remove {value}                     *:Cascade-cycle-remove*
-                    remove the first runtime group containing {value}; any
-                    member of a group identifies it.
+                    remove the last `cycle.groups` entry containing {value},
+                    for this session; packs and `per_filetype` groups are not
+                    touched.
     :Cascade rotate [next|prev]                             *:Cascade-rotate*
                     rotate list form forward/backward; :Cascade! rotate
                     rotates backward.
@@ -167,7 +172,9 @@ not the subcommand: :Cascade! rotate (not :Cascade rotate!).
                     reverse the order of the list items; the first number
                     stays, as with sort.
     :Cascade strip                                           *:Cascade-strip*
-                    remove checkboxes (markers are kept).
+                    remove checkboxes (markers are kept). rotate, sort,
+                    reverse and strip check `lists.enable` only, not their
+                    `lists.features.*` switches.
     :Cascade indent [n]                                     *:Cascade-indent*
                     indent line/range by n levels (default 1) and renumber;
                     e.g. :'<,'>Cascade indent 2.
@@ -305,8 +312,9 @@ lists.features        (table)     Per-feature on/off switches. Keys: continue,
                                   checkbox, bullet_toggle, number_toggle,
                                   checkbox_toggle, cycle_type, rotate, sort,
                                   reverse, strip, indent, move. A disabled
-                                  feature does not run and the preset does not
-                                  bind its keys; native keys stay native.
+                                  feature's step does not run and the preset
+                                  does not bind its keys; native keys stay
+                                  native (not for the :Cascade list commands).
                                   Missing key = enabled. `bullet_toggle` also
                                   gates `<A-*>` (star_toggle) — same key, one
                                   more bullet shape.
@@ -466,11 +474,9 @@ of CJK is captured as one token rather than a word and never matches a group
 entry. Cyrillic (`ru`) is unaffected -- it uses spaces.
 
 `cycle_pick` (preset: <leader>cp) shows every entry of the cursor's cycle
-group via |vim.ui.select()| and replaces it with whichever one you pick,
-instead of only stepping forward/backward one at a time. cascade calls the
-plain `vim.ui.select()` API, so it's Telescope-backed automatically if you
-have `telescope-ui-select.nvim` (or `dressing.nvim`, `fzf-lua`'s register,
-...) registered as its handler -- no extra cascade-side dependency needed.
+group and replaces it with whichever one you pick, instead of only stepping
+forward/backward one at a time. It uses `ui.kit.select` when ui.nvim is
+installed, else |vim.ui.select()|.
 
 On an ISO date (`YYYY-MM-DD`) under the cursor, +/- (and <C-y>/<C-x>) step the
 year/month/day segment the cursor is on, normalizing through Lua's
@@ -583,13 +589,15 @@ debug                 (boolean)   Debug logging at cascade's central
 Validation ~
 
 Options are checked before they are merged. An unknown key -- top-level, or
-one level into `lists`/`cycle`/`sequence`/`transpose`/`strings` -- is ignored
+anywhere inside a fixed-schema table such as `lists`, `cycle`, `sequence`,
+`transpose` or `strings`, nested tables included -- is ignored
 with a did-you-mean hint (`keymaps` is exempt: its own keys are action names,
 not a fixed schema). A non-table value for an option table (`lists = false`)
 falls back to that table's default instead of replacing it wholesale, and a
 few specific values several call sites index unconditionally
-(`lists.filetypes`, `lists.checkbox`, `lists.continue`, `cycle.filetypes`)
-get the same fallback for a wrong type. Everything ignored or degraded is
+(`lists.filetypes`, `lists.checkbox`, `lists.continue`, `lists.types`,
+`lists.unordered_markers`, `cycle.groups`, `cycle.filetypes`) get the same
+fallback for a wrong type. Everything ignored or degraded is
 listed again under |:checkhealth| cascade. See |cascade-health|.
 
 ==============================================================================
@@ -684,7 +692,9 @@ So this is its own domain, not an extension of the list renumberer.
 A candidate is an alphanumeric run followed by "." or ")". Two boundary rules
 keep it out of ordinary prose: the run is matched greedily (the "1" in `v1.2`
 is never seen on its own), and the delimiter must be followed by whitespace or
-end-of-text, so decimals (`3.14`) and abbreviations (`e.g.`) don't qualify.
+end-of-text, so decimals (`3.14`) don't qualify. In an abbreviation such as
+`e.g.` the `e.` is rejected, but a trailing `g.` before a space does count as
+a letter ordinal.
 
 The FIRST hit decides the kind (digit / ascii / roman, tried in the order of
 `sequence.types`) and locks it: tokens of the other kinds are then skipped
