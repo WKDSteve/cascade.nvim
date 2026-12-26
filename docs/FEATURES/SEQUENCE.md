@@ -37,7 +37,8 @@ scanner out of ordinary prose:
 - the run is matched **greedily**, so the `1` in `v1.2` is never seen on its
   own;
 - the delimiter must be followed by whitespace or end-of-text, so decimals
-  (`3.14`) and abbreviations (`e.g.`) don't qualify.
+  (`3.14`) don't qualify. In an abbreviation such as `e.g.` the `e.` is
+  rejected, but a trailing `g.` before a space does count as a letter ordinal.
 
 ## Kind lock
 

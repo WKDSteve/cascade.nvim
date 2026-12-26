@@ -166,7 +166,7 @@ aren't keyword characters the normal word-span scan would catch.
 
 ## Interactive picker
 
-Opens `vim.ui.select` (Telescope-backed if a picker is registered) over
+Opens `ui.kit.select` (ui.nvim) when installed, else `vim.ui.select`, over
 every value in the cursor's cycle group — word or operator — replacing it
 with whichever is chosen, instead of stepping one at a time. Silent no-op
 when the cursor isn't on a cyclable token.

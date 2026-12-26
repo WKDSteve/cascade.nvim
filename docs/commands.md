@@ -33,7 +33,8 @@ preserved across the change and ordered targets are renumbered automatically.
 
 - **Bang / `prev`:** rotate backward. `:Cascade! rotate` and
   `:Cascade rotate prev` are the same thing.
-- **Gate:** `lists.features.rotate`.
+- **Gate:** `lists.enable` only; `lists.features.rotate` switches off the keys and
+  actions, not this command.
 
 ```vim
 :Cascade rotate            " numbered list -> numbered checklist
@@ -46,20 +47,20 @@ preserved across the change and ordered targets are renumbered automatically.
 Sorts the block or range alphabetically and renumbers it from its first number.
 
 - **Bang:** `:Cascade! sort` sorts Z–A.
-- **Gate:** `lists.features.sort`.
+- **Gate:** `lists.enable` only (not `lists.features.sort`).
 
 ### `:Cascade reverse`
 
 Reverses the order of the items in the block or range and renumbers from its
 first number.
 
-- **Gate:** `lists.features.reverse`.
+- **Gate:** `lists.enable` only (not `lists.features.reverse`).
 
 ### `:Cascade strip`
 
 Removes `[ ]`/`[x]` from every item in the block or range; the markers stay.
 
-- **Gate:** `lists.features.strip`.
+- **Gate:** `lists.enable` only (not `lists.features.strip`).
 
 ### `:Cascade indent [n]` / `:Cascade dedent [n]`
 
@@ -151,6 +152,6 @@ guards.
 
 ## Autocommands
 
-Four, all registered by `setup()` and all idempotent — their augroups are
-cleared on every call. They are listed in
+All are registered by `setup()` (some only when the matching option is on) and
+are idempotent — their augroups are cleared on every call. They are listed in
 [`BINDINGS.md`](BINDINGS.md#autocommands).

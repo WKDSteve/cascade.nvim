@@ -13,12 +13,14 @@ detect the context under the cursor  →  advance it one step  →  otherwise
 fall back to the native key
 ```
 
-`dispatch/init.lua` is that chain of responsibility, shared by all domains:
-given an ordered list of handlers, it runs each against one context object
-until one reports that it handled the action; if none do, it feeds the native
-key so the editor's default behaviour survives untouched. That is why `+` on a
-line with nothing cyclable still moves to the first non-blank of the next
-line, and why `<C-y>` on an unknown word leaves the word alone.
+`dispatch/init.lua` is that chain of responsibility for the checkbox, bullet,
+number and checkbox toggles: given an ordered list of handlers, it runs each
+against one context object until one reports that it handled the action; if
+none do, it runs the fallback. The other actions follow the same
+detect → advance → fall back shape directly in `init.lua` and feed the native
+key when nothing applies, so the editor's default behaviour survives. That is
+why `+` on a line with nothing cyclable still moves to the first non-blank of
+the next line, and why `<C-y>` on an unknown word leaves the word alone.
 
 `core/context.lua` is the context object: buffer handle, 0-based cursor row and
 column, the current line, the filetype — built **once per action** rather than
@@ -95,8 +97,7 @@ two parsers. See [`FEATURES/SEQUENCE.md`](FEATURES/SEQUENCE.md).
   `InsertLeave`/`TextChanged`. The autocmds cascade registers are listed in
   [`BINDINGS.md`](BINDINGS.md#autocommands); they are idempotent — their
   augroups are cleared on every `setup()`.
-- **`pcall` around every buffer mutation**, one context object per action,
-  memoized patterns.
+- **One context object per action** and memoized patterns.
 - **Dot-repeat** goes through `util/dotrepeat.lua`, an `operatorfunc`
   trampoline. Counts are captured *before* the trampoline, because it does not
   carry `vim.v.count1` through to the deferred work.

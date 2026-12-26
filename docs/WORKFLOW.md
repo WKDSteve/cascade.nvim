@@ -112,7 +112,7 @@ override a single pair without disabling a whole language.
 ## Turning a feature off vs. rebinding it
 
 `lists.features.rotate = false` (etc.) is not the same as just not binding
-the key — a disabled feature makes the *action itself* a no-op, so a key
+the key — the switch also applies to the action itself, so a key
 you bound manually via Variant B (`vim.keymap.set("n", "<leader>cl",
 cascade.rotate_form_next)`) would also silently do nothing. If a mapping
 feels dead, check `lists.features.*`/`cycle.features.*`/

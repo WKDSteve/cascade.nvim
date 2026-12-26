@@ -77,7 +77,7 @@ without the suffix (`sort` covers both `sort` and `sort_visual`).
 | `cycle_word_prev` | n | Word/number backward |
 | `increment` | n | Word/number forward (`+`; native line-down otherwise) |
 | `decrement` | n | Word/number backward (`-`; native line-up otherwise) |
-| `cycle_pick` | n | Pick a cycle-group value via `vim.ui.select` (Telescope-backed if registered) |
+| `cycle_pick` | n | Pick a cycle-group value (`ui.kit.select` when ui.nvim is installed, else `vim.ui.select`) |
 | `cycle_char_next` | n | Character under the cursor forward through the alphabet, inside a word too |
 | `cycle_char_prev` | n | Character under the cursor backward through the alphabet |
 | `indent` / `indent_visual` | n / x | Indent + level-aware renumber. Normal-mode count = N *lines* from the cursor |

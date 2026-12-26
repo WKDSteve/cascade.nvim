@@ -33,9 +33,9 @@ which-key needs no registration for the individual keys; when it is installed,
 | Line | Meaning |
 | --- | --- |
 | `OK  setup() options: all recognised and correctly typed` | Nothing was rejected or degraded. |
-| `WARNING  unknown option 'lits' (did you mean 'lists'?)` | An unknown key (top-level, or one level into a fixed-schema sub-table) was dropped before the merge; the real option stays at its default. |
+| `WARNING  unknown option 'lits' (did you mean 'lists'?)` | An unknown key (top-level, or anywhere inside a fixed-schema sub-table) was dropped before the merge; the real option stays at its default. |
 | `WARNING  option 'lists' must be a table, got boolean -- using the default` | An option table given as a non-table value fell back to that table's default instead of replacing it wholesale. |
-| `WARNING  lists.filetypes must be a table of filetypes, got string -- using the default` | Same fallback for a handful of specific values (`lists.filetypes`, `lists.checkbox`, `lists.continue`, `cycle.filetypes`) several call sites index unconditionally. |
+| `WARNING  lists.filetypes must be a table of filetypes, got string -- using the default` | Same fallback for a handful of specific values (`lists.filetypes`, `lists.checkbox`, `lists.continue`, `lists.types`, `lists.unordered_markers`, `cycle.groups`, `cycle.filetypes`) several call sites index unconditionally. |
 
 See [`configuration.md`](configuration.md#validation) for the full rule.
 
@@ -95,12 +95,22 @@ restarts at 1/a/i).
 
 Enabled or disabled. Always all filetypes; there is no filetype option.
 
+### strings
+
+Whether the strings domain is on and for which filetypes, which Tree-sitter
+parsers are missing (the domain is inactive there), and whether it converts on
+the `strings.on` events or only manually via `:Cascade strings now`.
+
+### markdown.nvim
+
+Says whether the optional `markdown.nvim` is installed; with it, `o`/`O` in a
+markdown table add a row, without it they open a plain line.
+
 ## What it does *not* report
 
 **Per-feature status.** The domain lines say whether `lists`, `cycle`,
-`sequence` and `transpose` are on — not whether an individual
-`lists.features.*` / `cycle.features.*` / `transpose.features.*` switch is.
-If a single mapping feels dead while its domain reports `OK`, read the feature
-switch in your config directly; a disabled feature makes the *action itself* a
-no-op, not just the key. See
+`sequence`, `transpose` and `strings` are on — not whether an individual
+`*.features.*` switch is. If a single mapping feels dead while its domain
+reports `OK`, read the feature switch in your config directly; it applies to the
+action itself, not just the key. See
 [`configuration.md`](configuration.md#feature-toggles).

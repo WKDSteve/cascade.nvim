@@ -103,14 +103,16 @@ require("cascade").setup({
 ## Validation
 
 Options are checked before they are merged. An unknown key — at the top
-level, or one level into `lists`/`cycle`/`sequence`/`transpose`/`strings` — is
+level, or anywhere inside a fixed-schema table such as `lists`, `cycle`,
+`sequence`, `transpose` or `strings`, nested tables included — is
 ignored with a warning that names the nearest known key
 (`lists = { chekbox = {...} }` → "did you mean 'lists.checkbox'?"); `keymaps`
 is exempt, since its own keys are action names, not a fixed schema. An option
 table given as something other than a table (`lists = false`) falls back to
 that table's default instead of replacing it wholesale and throwing on the
-first nested read. `lists.filetypes`, `lists.checkbox`, `lists.continue` and
-`cycle.filetypes` get the same fallback for a wrong-typed *value*, since
+first nested read. `lists.filetypes`, `lists.checkbox`, `lists.continue`,
+`lists.types`, `lists.unordered_markers`, `cycle.groups` and `cycle.filetypes`
+(which falls back to `nil`) get the same fallback for a wrong-typed *value*, since
 several call sites (`:checkhealth`'s own report among them) index them
 unconditionally. Everything ignored or degraded is listed again under
 `:checkhealth cascade`.
@@ -311,15 +313,18 @@ still counts as one list; two or more end it).
 
 Every feature can be switched off individually via `lists.features.*`,
 `cycle.features.*` or `transpose.features.*`. A disabled feature no longer
-runs its action **and** the preset does not bind its keys — so keys with a
+runs its step **and** the preset does not bind its keys — so keys with a
 native meaning (`<CR>`, `<A-Right>`, `<C-y>`, `+`/`-`) simply stay native.
 Missing entries count as enabled.
 
-This is not the same as leaving a key unbound: a disabled feature makes the
-*action itself* a no-op, so a key you bound by hand
-(`vim.keymap.set("n", "<leader>cl", cascade.rotate_form_next)`) would also
-silently do nothing. If a mapping feels dead, check the feature switch before
-suspecting the mapping.
+This is not the same as leaving a key unbound: the switch also applies to a key
+you bound by hand. `vim.keymap.set("n", "<leader>cl", cascade.rotate_form_next)`
+would silently do nothing with `rotate` off, while an action that shadows a
+native key (`cascade.cr`, `cascade.indent`) still sends that key, and
+`cascade.cycle_word_next` with `cycle.features.word` off still steps dates and
+letters. The `:Cascade rotate`/`sort`/`reverse`/`strip` commands ignore these
+switches. If a mapping feels dead, check the feature switch before suspecting
+the mapping.
 
 `:checkhealth cascade` reports enabled/disabled **per domain** — not yet per
 individual feature.

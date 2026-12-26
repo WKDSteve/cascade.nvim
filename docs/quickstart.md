@@ -2,8 +2,9 @@
 
 The first thing to run after installing.
 
-Open a Markdown file, type `1. first` and press `<CR>` — you get `2.` for
-free. Press `<C-y>` on a `true` anywhere in any buffer and it becomes `false`.
+With `keymaps.preset = true` (by default nothing is bound): open a Markdown
+file, type `1. first` and press `<CR>` — you get `2.` for free. Press `<C-y>` on
+a `true` anywhere in any buffer and it becomes `false`.
 That is the whole idea; everything else is more of it.
 
 The command tree does the same jobs without keymaps:

@@ -34,17 +34,18 @@ require("cascade").setup({ keymaps = { preset = true } })
 
 | Path | Contains |
 | --- | --- |
-| `lua/cascade/dispatch/` | The detect → advance → fall back core every domain routes through |
+| `lua/cascade/dispatch/` | The handler chain (detect → advance → fall back) behind the list toggles |
 | `lua/cascade/lists/` | The lists domain: continue, renumber, rotate, indent, move |
 | `lua/cascade/cycle/` | The cycle domain: token recognition and the value packs |
 | `lua/cascade/sequence/` | Ordinal renumbering inside a Visual selection |
 | `lua/cascade/transpose/` | Character, word and selection swapping |
+| `lua/cascade/strings/` | The strings domain: converting a string literal's kind |
 | `lua/cascade/bindings/` | The `:Cascade` route tree and the opt-in keymap preset |
 | `lua/cascade/config/` | Defaults and `setup()` validation |
 | `lua/cascade/integrations/` | Soft-dependency bridges (context-menu entries) |
 | `lua/cascade/core/`, `util/` | Shared line and UTF-8 helpers |
 | `docs/` | Everything the README links to |
-| `TESTS/` | The spec suite, mirroring `lua/cascade/`'s paths |
+| `TESTS/` | The spec suite, one flat directory of `*_spec.lua` files |
 
 ## Adding a domain or a feature
 
