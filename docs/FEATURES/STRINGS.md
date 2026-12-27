@@ -41,7 +41,8 @@ or one that is an argument of `match`, `gmatch`, `find`, `gsub` or
 - **Buffer kind:** only real file buffers (`buftype = ""`); a scratch or
   terminal buffer never converts.
 
-Every conversion is joined to the previous undo step, so `u` undoes your
+A state reached by undo is left as it is, so redo stays available. Every
+conversion is joined to the previous undo step, so `u` undoes your
 edit and the conversion together rather than leaving the quotes half-changed.
 
 ## Turning it off for one buffer
