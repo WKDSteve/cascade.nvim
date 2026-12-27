@@ -187,6 +187,10 @@ not the subcommand: :Cascade! rotate (not :Cascade rotate!).
                     :Cascade renumber selection renumbers the ordinal tokens
                     inside the range's lines rather than the list markers
                     (see |cascade-sequence|).
+    :Cascade strings [on|off|toggle|now]                   *:Cascade-strings*
+                    strings domain: switch auto-conversion on or off for this
+                    buffer (no argument = toggle), or `now` to convert the
+                    string literal at the cursor once.
 
 PRESET                                                         *cascade-preset*
 
@@ -223,6 +227,8 @@ With `keymaps.preset = true`:
     x <leader>cl    ->  rotate_form_next_visual
     n <leader>cL    ->  rotate_form_prev
     x <leader>cL    ->  rotate_form_prev_visual
+    n <C-S-y>       ->  shift_level_next   (also <leader>c+)
+    n <C-S-x>       ->  shift_level_prev   (also <leader>c-)
     n <leader>cs    ->  sort
     x <leader>cs    ->  sort_visual
     n <leader>cv    ->  reverse

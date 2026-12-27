@@ -153,7 +153,7 @@ Buffer-local, bound per `lists.filetypes`. To override one through
 ## Context Menu (optional)
 
 `cascade.integrations.menu` contributes the normal-mode subset of the
-buffer-local keymaps above (Toggle checkbox, Cycle list marker type,
+buffer-local keymaps above (Toggle checkbox, Cycle list marker type and back,
 Renumber, Rotate list form, Sort A-Z, Reverse order, Strip checkboxes) as
 entries in the context-menu entry shape.
 Same gating as the keymaps: `lists.enable`, the buffer's filetype being in
