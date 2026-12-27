@@ -94,6 +94,13 @@ function M.word_selection(bufnr, row0, scol0, ecol0, dir)
   if scol0 > ecol0 then
     scol0, ecol0 = ecol0, scol0
   end
+  -- `col(".")` names the FIRST byte of the last selected character; cutting
+  -- there would tear a multibyte one apart and leave invalid UTF-8.
+  if ecol0 < #line then
+    local last = vim.fn.charidx(line, ecol0)
+    local next_byte = vim.fn.byteidx(line, last + 1)
+    ecol0 = (next_byte < 0 and #line or next_byte) - 1
+  end
 
   local new_line, new_scol, new_ecol
   if dir > 0 then
