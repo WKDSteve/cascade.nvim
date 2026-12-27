@@ -3,8 +3,9 @@
 ---
 --- Wraps Vim's `:move` so that moving an ordered list item re-sequences the
 --- block afterwards (the renumber the plain `:m`+`==` mapping can't do). Works on
---- a single line (normal mode) and a line range (visual mode); reindenting with
---- `=` is a no-op in plain-text/markdown buffers and proper reindent in code.
+--- a single line (normal mode) and a line range (visual mode). `=` only runs
+--- where the buffer has an indent rule of its own (see `can_reindent`); in
+--- plain text and markdown the indentation is left as it is.
 
 local marker = require("cascade.lists.marker")
 local notify = require("lib.nvim.notify").create("[cascade]")
@@ -12,6 +13,28 @@ local renumber = require("cascade.lists.renumber")
 local transform = require("cascade.lists.transform")
 
 local M = {}
+
+---@internal
+--- Whether `=` has a rule of the buffer's own to indent by. Without one it
+--- falls back to C indenting, which strips the indent of a nested list item in
+--- markdown or plain text and so flattens it.
+---@param bufnr integer
+---@return boolean
+local function can_reindent(bufnr)
+  local bo = vim.bo[bufnr]
+  return bo.indentexpr ~= "" or bo.cindent or bo.lisp or bo.equalprg ~= "" or vim.go.equalprg ~= ""
+end
+
+--- Reindent the cursor line, or only go to its first non-blank where `=` has no
+--- rule to indent by. Also used by the insert-mode move keys.
+---@return nil
+function M.reindent_line()
+  if can_reindent(vim.api.nvim_get_current_buf()) then
+    vim.cmd("keepjumps normal! ==")
+  else
+    vim.cmd("keepjumps normal! ^")
+  end
+end
 
 ---@internal
 --- Tree-renumber the list block containing `row0` (0-based), if it is a list.
@@ -75,7 +98,7 @@ function M.line(bufnr, dir, opts)
   end
   local start, group = base_start_before_move(bufnr, lnum - 1, opts)
   vim.cmd("keepjumps move " .. (dir < 0 and ".-2" or ".+1"))
-  vim.cmd("keepjumps normal! ==")
+  M.reindent_line()
   renumber_block(bufnr, vim.api.nvim_win_get_cursor(0)[1] - 1, opts, start, group)
   return true
 end
@@ -99,7 +122,9 @@ function M.selection(bufnr, srow, erow, dir, opts)
 
   local ns = dir < 0 and (s - 1) or (s + 1)
   local ne = dir < 0 and (e - 1) or (e + 1)
-  vim.cmd(string.format("keepjumps normal! %dGV%dG=", ns, ne)) -- reindent (no-op in markdown)
+  if can_reindent(bufnr) then
+    vim.cmd(string.format("keepjumps normal! %dGV%dG=", ns, ne))
+  end
   renumber_block(bufnr, ns - 1, opts, start, group)
   vim.cmd(string.format("keepjumps normal! %dGV%dG", ns, ne)) -- reselect moved block
   return true

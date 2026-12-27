@@ -51,8 +51,8 @@ Bound for every filetype.
 | `<A-Up>` | x | `move_up_visual` | lists.move | Move selection up |
 | `<A-Down>` | n | `move_down` | lists.move | Move line down. `N` = N lines |
 | `<A-Down>` | x | `move_down_visual` | lists.move | Move selection down |
-| `<A-Up>` | i | `<C-o>:m .-2<CR><C-o>==` (native) | lists.move | Move line up (insert) |
-| `<A-Down>` | i | `<C-o>:m .+1<CR><C-o>==` (native) | lists.move | Move line down (insert) |
+| `<A-Up>` | i | `:m .-2`, then `==` if the buffer has indent rules | lists.move | Move line up (insert) |
+| `<A-Down>` | i | `:m .+1`, then `==` if the buffer has indent rules | lists.move | Move line down (insert) |
 | `<leader><Right>` | n | `swap_right` | transpose.char | Swap char with right neighbor. `N` = swap N times |
 | `<leader><Left>` | n | `swap_left` | transpose.char | Swap char with left neighbor. `N` = swap N times |
 | `<leader><Right>` | x | `swap_right_visual` | transpose.char | Swap selection with right neighbor char. `N` = swap N times |

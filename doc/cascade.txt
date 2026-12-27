@@ -249,8 +249,8 @@ With `keymaps.preset = true`:
     x   <A-Up>      ->  move_up_visual
     n   <A-Down>    ->  move_down
     x   <A-Down>    ->  move_down_visual
-    i   <A-Up>      ->  :m .-2 + ==   (native insert move)
-    i   <A-Down>    ->  :m .+1 + ==   (native insert move)
+    i   <A-Up>      ->  :m .-2 (== with indent rules)
+    i   <A-Down>    ->  :m .+1 (== with indent rules)
     n   <leader><Right>    ->  swap_right
     n   <leader><Left>     ->  swap_left
     x   <leader><Right>    ->  swap_right_visual

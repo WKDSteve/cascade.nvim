@@ -196,8 +196,10 @@ text — shift by the same amount instead of being left behind.
 
 ## Move lines
 
-Moves a line or selection up/down, reindenting it (`==`) and renumbering
-the affected list block; outside a list it's a plain `:move` + reindent.
+Moves a line or selection up/down and renumbers the affected list block. The
+moved lines are reindented (`=`) where the buffer has an indent rule of its own
+(`'indentexpr'`, `'cindent'`, `'lisp'`, `'equalprg'`); elsewhere (markdown,
+plain text) they keep their indent.
 
 - **Module:** `lists/move.lua` (`M.line`, `M.selection`)
 - **Config:** `lists.features.move`
