@@ -198,6 +198,16 @@ return function(H)
     eq(line1(buf), "const s = 'hi there';", "js: quote option honoured")
     config.setup({ strings = { features = { lua_format = true } } })
 
+    -- The body holds the quote the literal would get: swapping the outer ones
+    -- would end it early.
+    for _, src in ipairs({ 'const s = `say "hi"`;', 'const s = "a ` ${x}";' }) do
+      buf = buffer_with("javascript", src, 12)
+      eq(strings.template_string(buf), false, "js: no conversion into a syntax error: " .. src)
+      eq(line1(buf), src, "js: left as it is: " .. src)
+    end
+    buf = buffer_with("javascript", 'const s = `say \\"hi\\"`;', 12)
+    eq(strings.template_string(buf), true, "js: an escaped quote does not stop the conversion")
+
     buf = buffer_with("javascript", "const s = tag`hi there`;", 17)
     eq(strings.template_string(buf), false, "js: tagged template untouched")
     -- A line break in the quotes: the cursor sits in the ERROR child of the string.

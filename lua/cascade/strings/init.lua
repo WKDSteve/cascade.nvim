@@ -173,12 +173,23 @@ function M.template_string(bufnr, winid)
   local multiline = text:find("[\n\r]") ~= nil
   local has_braces = text:find("%${.-}") ~= nil
 
-  if not is_template and (has_braces or multiline) then
+  -- Only the outer quotes are swapped, so the body must not hold the new one:
+  -- it would end the literal early and leave a syntax error. Escaped is fine.
+  local body = text:sub(2, -2)
+  local bare = body:gsub("\\.", "")
+  local function holds(q)
+    return bare:find(q, 1, true) ~= nil
+  end
+
+  if not is_template and (has_braces or multiline) and not holds("`") then
     replace_node(bufnr, node, "`" .. text:sub(2, -2) .. "`")
     return true
   end
   if is_template and not (has_braces or multiline or is_tagged) then
     local quote = opts().quote == "'" and "'" or '"'
+    if holds(quote) then
+      return false
+    end
     replace_node(bufnr, node, quote .. text:sub(2, -2) .. quote)
     return true
   end
