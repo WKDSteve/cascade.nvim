@@ -442,5 +442,29 @@ return function(H)
     ok(not checkbox.toggle(Context.new(b), cfg.get("lists")), "checkbox.toggle: a non-list line refuses")
   end
 
+  -- ---------- move keeps the indent where `=` has no rule ----------
+
+  do
+    cfg.setup({})
+    local opts = cfg.get("lists")
+    for _, ft in ipairs({ "markdown", "text" }) do
+      local b = H.editable(ft)
+      -- `=` without a rule of its own is C indenting: it flattened the item.
+      vim.bo[b].indentexpr, vim.bo[b].cindent, vim.bo[b].lisp = "", false, false
+      vim.api.nvim_buf_set_lines(b, 0, -1, false, { "- parent", "  - one", "  - two" })
+      vim.api.nvim_win_set_cursor(0, { 3, 4 })
+      move.line(b, -1, opts)
+      eq_lines(vim.api.nvim_buf_get_lines(b, 0, -1, false), { "- parent", "  - two", "  - one" }, ft .. ": move.line")
+      move.selection(b, 1, 1, 1, opts)
+      eq_lines(vim.api.nvim_buf_get_lines(b, 0, -1, false), { "- parent", "  - one", "  - two" }, ft .. ": move.selection")
+
+      vim.api.nvim_win_set_cursor(0, { 3, 4 })
+      require("cascade").setup({ keymaps = { preset = true } })
+      local keys = vim.api.nvim_replace_termcodes("<Esc>i<A-Up><Esc>", true, false, true)
+      vim.api.nvim_feedkeys(keys, "mx", false)
+      eq_lines(vim.api.nvim_buf_get_lines(b, 0, -1, false), { "- parent", "  - two", "  - one" }, ft .. ": insert <A-Up>")
+    end
+  end
+
   cfg.setup({})
 end

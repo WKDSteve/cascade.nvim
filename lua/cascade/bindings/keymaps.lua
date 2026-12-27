@@ -385,13 +385,13 @@ function M.bind_preset_globals(cfg)
       move_up_insert = {
         default = "<A-Up>",
         mode = "i",
-        rhs = "<C-o>:m .-2<CR><C-o>==",
+        rhs = "<C-o>:m .-2<CR><C-o>:lua require('cascade.lists.move').reindent_line()<CR>",
         desc = "move line up (insert)",
       },
       move_down_insert = {
         default = "<A-Down>",
         mode = "i",
-        rhs = "<C-o>:m .+1<CR><C-o>==",
+        rhs = "<C-o>:m .+1<CR><C-o>:lua require('cascade.lists.move').reindent_line()<CR>",
         desc = "move line down (insert)",
       },
 
