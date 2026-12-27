@@ -273,12 +273,12 @@ Defaults (excerpt -- full reference below and in `cascade.config.DEFAULTS`): >lu
         enable = true,
         features = {                     -- toggle each feature individually
           continue = true, checkbox = true, cycle_type = true,
-          rotate = true, sort = true, reverse = true, strip = true,
-          indent = true, move = true,
+          rotate = true, shift = true, sort = true, reverse = true,
+          strip = true, indent = true, move = true,
           bullet_toggle = true, number_toggle = true, checkbox_toggle = true,
         },
         filetypes = { "markdown", "markdown.mdx", "text", "tex", "norg", ... },
-        types = { "unordered", "digit" },
+        types = { "unordered", "digit", "roman", "ascii" },
         unordered_markers = { "-", "*", "+" },
         per_filetype_patterns = {},
         cycle = { "-", "*", "+", "1.", "a)", "I." },
@@ -316,8 +316,8 @@ Field reference ~
 lists.enable          (boolean)   Master switch for the list domain.
 lists.features        (table)     Per-feature on/off switches. Keys: continue,
                                   checkbox, bullet_toggle, number_toggle,
-                                  checkbox_toggle, cycle_type, rotate, sort,
-                                  reverse, strip, indent, move. A disabled
+                                  checkbox_toggle, cycle_type, rotate, shift,
+                                  sort, reverse, strip, indent, move. A disabled
                                   feature's step does not run and the preset
                                   does not bind its keys; native keys stay
                                   native (not for the :Cascade list commands).
@@ -331,8 +331,9 @@ lists.filetypes       (string[])  Prose/markup filetypes the list keys attach
                                   vimwiki/gitcommit/mail). The word/number cycle
                                   is a separate, global domain (cycle.filetypes).
 lists.types           (string[])  Enabled marker kinds, in detection order:
-                                  "unordered", "digit", "ascii", "roman".
-                                  ascii/roman are opt-in (letters are ambiguous).
+                                  "unordered", "digit", "ascii", "roman". All
+                                  four are on by default; leave out ascii/roman
+                                  if a lone letter should not count as a marker.
 lists.unordered_markers (string[]) Accepted bullet characters.
 lists.per_filetype_patterns (table<string,string[]>) Custom, non-incrementing
                                   marker patterns per filetype, tried before
@@ -575,6 +576,9 @@ sequence.types        (string[])  Kinds tried, in order, to classify the
 transpose.enable      (boolean)   Master switch for the transpose domain.
 transpose.features    (table)     Per-feature switches. Keys: char, word.
                                   Missing key = enabled.
+
+strings.*             The strings domain: see docs/configuration.md and
+                                  docs/FEATURES/STRINGS.md.
 
 keymaps.preset        (boolean)   Bind the default key set on setup.
 
