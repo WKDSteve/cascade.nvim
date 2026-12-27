@@ -239,6 +239,14 @@ return function(H)
     eq(strings.python_fstring(buf), true, "py: f-string without braces converts back")
     eq(line1(buf), 's = "hi there"', "py: prefix dropped")
 
+    for _, src in ipairs({ 's = "{x}".format(x=1)', 's = "{x}".format_map(d)' }) do
+      buf = buffer_with("python", src, 6)
+      eq(strings.python_fstring(buf), false, "py: a literal filled by .format is left alone: " .. src)
+      eq(line1(buf), src, "py: left as it is: " .. src)
+    end
+    buf = buffer_with("python", 's = "{x}".upper()', 6)
+    eq(strings.python_fstring(buf), true, "py: another method does not stop the conversion")
+
     buf = buffer_with("python", 's = "{}"', 6)
     eq(strings.python_fstring(buf), false, "py: bare {} is not a placeholder")
     buf = buffer_with("python", 's = "{0}"', 6)
