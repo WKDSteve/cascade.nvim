@@ -107,6 +107,7 @@ keys you like with a normal |vim.keymap.set()|:
     sort / sort_visual           n / x   sort block/selection A-Z
     reverse / reverse_visual     n / x   reverse block/selection order
     strip_checkbox / _visual     n / x   remove checkboxes
+    cr_literal               insert  plain newline, skipping list continuation
     swap_right / swap_left       normal  swap char with right/left neighbor
                                           (count = swap N times)
     swap_right_visual / swap_left_visual  x   swap selection with neighbor
@@ -595,6 +596,28 @@ debug                 (boolean)   Debug logging at cascade's central
                                   at DEBUG level. Default false; even the
                                   check is a single cheap boolean read when
                                   off.
+
+                                                        *cascade-config-keymaps*
+keymaps.globals       (table)     Move or drop single preset keys that are
+keymaps.list          (table)     bound everywhere (`globals`) or only in
+                                  `lists.filetypes` (`list`): a key, a list of
+                                  keys, or `false`. The names are those of
+                                  |cascade-preset| except where one name covers
+                                  several functions: `continue` (cr),
+                                  `continue_literal` (cr_literal), `open_below`
+                                  (o), `open_above` (O); `indent_insert`,
+                                  `dedent_insert`, `move_up_insert`,
+                                  `move_down_insert` for the insert-mode keys.
+                                  There are no `*_visual` names: one name moves
+                                  the normal and the Visual mapping together.
+
+integrations.ui_menu  (boolean)   Let ui.nvim's right-click menu (ui.menu) show
+                                  the Cascade fly-out. Default true. Another
+                                  menu host can take the entries from
+                                  `require("cascade.integrations.menu")`:
+                                  `.items(bufnr)` (flat list) or
+                                  `.submenu(label, bufnr)` (one nested entry);
+                                  both ignore this switch.
 
 Validation ~
 
