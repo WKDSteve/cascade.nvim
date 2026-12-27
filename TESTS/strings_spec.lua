@@ -282,6 +282,25 @@ return function(H)
     eq(line1(bc), 'x = ("%s"):format()', "debounce: a burst of triggers still converts exactly once")
   end
 
+  -- After `u` the trigger leaves the buffer alone: converting the restored
+  -- state again would take the redo history with it.
+  do
+    local bu = buffer_with("lua", "x = 1", 0)
+    vim.api.nvim_exec_autocmds("FileType", { pattern = "lua" })
+    local levels = vim.bo[bu].undolevels
+    vim.api.nvim_buf_set_lines(bu, 0, -1, false, { 'x = "%s"' })
+    vim.bo[bu].undolevels = levels -- close the undo block
+    vim.api.nvim_buf_set_lines(bu, 0, -1, false, { 'x = "%s" -- y' })
+    vim.cmd("silent undo")
+    eq(line1(bu), 'x = "%s"', "undo: back on the plain literal")
+    vim.api.nvim_win_set_cursor(0, { 1, 5 })
+    vim.api.nvim_exec_autocmds("TextChanged", { buffer = bu })
+    vim.wait(60)
+    eq(line1(bu), 'x = "%s"', "undo: the undone state is not converted")
+    vim.cmd("silent redo")
+    eq(line1(bu), 'x = "%s" -- y', "undo: redo still works")
+  end
+
   -- Off entirely: nothing registers.
   require("cascade").setup({ strings = { enable = false } })
   eq(#strings.filetypes(), 0, "disabled: no filetypes")

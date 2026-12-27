@@ -208,7 +208,14 @@ local function bind_strings_buffer(bufnr, group)
       local handle = strings_debounced[args.buf]
       if not handle then
         handle = require("lib.nvim.debounce").new(function(win)
-          if vim.api.nvim_buf_is_valid(args.buf) then
+          if not vim.api.nvim_buf_is_valid(args.buf) then
+            return
+          end
+          -- Not on a state reached by undo (`u` fires TextChanged too):
+          -- converting it again would redo what was undone and take the redo
+          -- history with it.
+          local tree = vim.api.nvim_buf_call(args.buf, vim.fn.undotree)
+          if tree.seq_cur == tree.seq_last then
             strings.convert(args.buf, win)
           end
         end, 1)
