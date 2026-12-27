@@ -8,7 +8,7 @@ can be switched off individually via `transpose.features.*`.
 ## Char swap
 
 Swaps the character under the cursor with its left or right neighbor
-character. UTF-8 safe, dot-repeatable; a numeric count swaps N times in a
+character. UTF-8 safe (a combining mark moves with its character), dot-repeatable; a numeric count swaps N times in a
 row, stopping early (not erroring) at the line boundary.
 
 - **Module:** `transpose/char.lua` (`M.char`)

@@ -31,6 +31,9 @@ or one that is an argument of `match`, `gmatch`, `find`, `gsub` or
 ## Guards
 
 - **Empty literal:** `""` is left alone, you are about to type into it.
+- **Quotes inside:** a JavaScript string that holds a backtick does not become a
+  template string, and a template string that holds the target quote
+  (`strings.quote`) does not turn back. Escaped characters do not count.
 - **Size:** a literal longer than `strings.max_characters` (200) is left
   alone. A half-typed line can parse as one enormous string, and rewriting
   that would be worse than doing nothing.
