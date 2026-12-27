@@ -285,6 +285,23 @@ return function(H)
     esc()
   end
 
+  -- a selection made with `$` ends one past the last byte of the line.
+  do
+    vim.api.nvim_buf_set_lines(cbuf, 0, -1, false, { "x 9. a 1. b" })
+    local changed, new_ecol = seq.span(cbuf, 0, 2, #"x 9. a 1. b", KEEP)
+    eq(changed, true, "span to `$`: reports a change")
+    eq(vim.api.nvim_buf_get_lines(cbuf, 0, -1, false)[1], "x 9. a 10. b", "span to `$`: the line is rewritten")
+    eq(new_ecol, #"x 9. a 10. b", "span to `$`: the end stays one past the line")
+
+    vim.api.nvim_buf_set_lines(cbuf, 0, -1, false, { "4. a 9. b" })
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    vim.cmd("normal! v$")
+    cascade.renumber_selection()
+    vim.api.nvim_feedkeys("", "x", false)
+    eq(vim.api.nvim_buf_get_lines(cbuf, 0, -1, false)[1], "4. a 5. b", "renumber_selection: `v$` renumbers")
+    vim.cmd("normal! \27")
+  end
+
   -- the end of a word behind an umlaut is no marker
   do
     local rewrite = require("cascade.sequence.renumber").rewrite

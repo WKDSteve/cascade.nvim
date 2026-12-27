@@ -208,6 +208,9 @@ end
 ---
 --- The replacement can change the span's width (`9.` -> `10.`), so the new end
 --- column is returned for the caller to re-anchor the selection on.
+---
+--- A selection made with `$` ends one past the last byte (`ecol == #line`): only
+--- the bytes that exist are written, and the returned column keeps that reach.
 ---@param bufnr integer
 ---@param row integer
 ---@param scol integer
@@ -224,10 +227,10 @@ function M.span(bufnr, row, scol, ecol, opts)
   if new == seg then
     return false, ecol
   end
-  if not pcall(vim.api.nvim_buf_set_text, bufnr, row, scol, row, ecol + 1, { new }) then
+  if not pcall(vim.api.nvim_buf_set_text, bufnr, row, scol, row, scol + #seg, { new }) then
     return false, ecol
   end
-  return true, scol + #new - 1
+  return true, ecol + #new - #seg
 end
 
 --- Renumber a charwise (`v`) selection spanning *more than one* line: byte
