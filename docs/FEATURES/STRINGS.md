@@ -18,7 +18,7 @@ per-buffer off switch) as its siblings.
 | Language | From | To | Back when |
 | --- | --- | --- | --- |
 | JavaScript, TypeScript, JSX/TSX, Vue, Astro, Svelte | `"… ${x} …"` or a quoted string that gained a newline | `` `… ${x} …` `` | the template has no `${}` and no newline left, and is not a tagged template (`` tag`…` ``) |
-| Python | `"… {name} …"` | `f"… {name} …"` | the f-string has no `{…}` left (`{}`, `{0}` and `{, }` never count — they are set, dict and `.format` index syntax too often); `t"…"` template strings are left alone |
+| Python | `"… {name} …"` | `f"… {name} …"` | the f-string has no `{…}` left (`{}`, `{0}` and `{, }` never count — they are set, dict and `.format` index syntax too often); `t"…"` template strings and a literal filled by `.format`/`.format_map` are left alone |
 | Lua (opt-in) | `"%s items"` | `("%s items"):format()`, cursor placed inside the parentheses | the literal inside `(…):format()` has no placeholder left and `format()` has no arguments |
 
 The Lua converter is off by default. It is the one that can be wrong in

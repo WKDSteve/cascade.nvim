@@ -235,7 +235,13 @@ function M.python_fstring(bufnr, winid)
 
   -- `fb""` and `fu""` are syntax errors
   local no_f = text:find("^[rR]?[bBuU]") ~= nil
-  if not is_f and not is_t and not no_f and has_braces then
+  -- `"{x}".format(x=1)` is filled by the call: as an f-string `x` would be
+  -- looked up in the surrounding scope instead.
+  local parent = str:parent()
+  local method = parent and parent:type() == "attribute" and parent:field("attribute")[1]
+  local formatted = method and node_text(bufnr, method):find("^format") ~= nil
+
+  if not is_f and not is_t and not no_f and not formatted and has_braces then
     replace_node(bufnr, str, "f" .. text)
     return true
   end
