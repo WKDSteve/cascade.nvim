@@ -375,8 +375,8 @@ end
 
 ---Convert the Lua string at the cursor: a literal with `%s`/`%d`/`%q`/…
 ---placeholders becomes `("…"):format()` with the cursor placed inside the
----parentheses, and a `("…"):format()` whose literal lost its placeholders
----collapses back to the literal. Pattern-looking literals and arguments of
+---parentheses, and a `("…"):format()` without arguments whose literal lost its
+---placeholders collapses back to the literal. Pattern-looking literals and arguments of
 ---`match`/`find`/`gsub`/`gmatch`/`format` are left alone.
 ---@param bufnr integer|nil
 ---@param winid integer|nil
@@ -443,6 +443,12 @@ function M.lua_format(bufnr, winid)
     local index = parent:parent()
     local call = index and index:parent()
     if not call or call:type() ~= "function_call" then
+      return false
+    end
+    -- Arguments are the user's code: collapsing would delete them, e.g. with
+    -- the cursor in `("%5.2f"):format(v)`, whose placeholder is not one of ours.
+    local args = call:field("arguments")[1]
+    if not args or args:named_child_count() > 0 then
       return false
     end
     local call_text = node_text(bufnr, call)
