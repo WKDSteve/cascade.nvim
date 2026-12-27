@@ -135,6 +135,15 @@ return function(H)
   eq(word.word_selection(buf, 0, 6, 7, 1), false, "word selection right at line end: no-op")
   eq(word.word_selection(buf, 0, 0, 1, -1), false, "word selection left at line start: no-op")
 
+  -- A selection ending on a multibyte character: the end column names its
+  -- first byte, and the character has to move as a whole (valid UTF-8).
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "ab zü" })
+  eq(word.word_selection(buf, 0, 3, 4, -1), true, "multibyte end, left: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], "zü ab", "multibyte end, left: result")
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "zü ab" })
+  eq(word.word_selection(buf, 0, 0, 1, 1), true, "multibyte end, right: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], "ab zü", "multibyte end, right: result")
+
   -- word selection across a missing/invalid line is a safe no-op.
   eq(word.word_selection(buf, 99, 0, 0, 1), false, "word selection on missing line: no-op")
 end
