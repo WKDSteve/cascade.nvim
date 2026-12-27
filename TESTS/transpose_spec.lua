@@ -41,6 +41,37 @@ return function(H)
   eq(char.char(Context.new(), -1), true, "utf8 swap left: handled")
   eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], "äab", "utf8 swap left: result")
 
+  -- NFD: a combining mark stays with its base and does not shift the index of
+  -- what follows. "e\204\129" is "e" + U+0301, three bytes and one character.
+  local nfd = "e\204\129"
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { nfd .. "abc" })
+  vim.api.nvim_win_set_cursor(0, { 1, 4 }) -- on "b"
+  eq(char.char(Context.new(), 1), true, "nfd swap right: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], nfd .. "acb", "nfd swap right: result")
+  eq(vim.api.nvim_win_get_cursor(0)[2], 5, "nfd swap right: cursor follows swapped char")
+  eq(char.char(Context.new(), -1), true, "nfd swap left: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], nfd .. "abc", "nfd swap left: result")
+
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { nfd .. "abc" })
+  local nok, nscol, necol = char.selection(buf, 0, 4, 4, 1) -- "b"
+  eq(nok, true, "nfd selection right: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], nfd .. "acb", "nfd selection right: result")
+  eq(nscol, 5, "nfd selection right: new_scol")
+  eq(necol, 5, "nfd selection right: new_ecol")
+  eq(char.selection(buf, 0, 5, 5, -1), true, "nfd selection left: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], nfd .. "abc", "nfd selection left: result")
+
+  -- the neighbor itself carries the mark: it moves as one piece.
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "a" .. nfd })
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  eq(char.char(Context.new(), 1), true, "nfd neighbor: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], nfd .. "a", "nfd neighbor: moves with its mark")
+
+  -- a selection made with `$` ends one past the last character.
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "abc" })
+  eq(char.selection(buf, 0, 2, 3, -1), true, "selection to `$`, left: handled")
+  eq(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1], "acb", "selection to `$`, left: result")
+
   -- selection: same-line multi-char selection swaps with a single neighbor.
   -- "xyzw" selecting "yz" (byte cols 1-2) right -> "xwyz". The swapped-in
   -- neighbor "w" moves into the selection's old slot, so the selected text
