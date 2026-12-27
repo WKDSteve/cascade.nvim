@@ -67,6 +67,14 @@ return function(H)
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'local s = ("items"):format()' })
   vim.api.nvim_win_set_cursor(0, { 1, 14 })
   eq(strings.lua_format(buf), true, "lua: placeholder-less format() collapses")
+  local with_args = { "%5.2f", "hello", "%-10s|" }
+  for _, literal in ipairs(with_args) do
+    local src = ('local s = ("%s"):format(v)'):format(literal)
+    local b = buffer_with("lua", src, 14)
+    eq(strings.lua_format(b), false, "lua: format() with arguments is left alone: " .. src)
+    eq(line1(b), src, "lua: arguments kept: " .. src)
+  end
+  vim.api.nvim_set_current_buf(buf)
   eq(line1(buf), 'local s = "items"', "lua: back to the plain literal")
 
   -- Pattern-looking literals and pattern-method arguments are left alone.
