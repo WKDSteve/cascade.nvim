@@ -496,7 +496,7 @@ end
 
 ---Which converter applies to `ft`, or nil.
 ---@param ft string
----@return (fun(bufnr: integer|nil): boolean)|nil
+---@return (fun(bufnr: integer|nil, winid: integer|nil): boolean)|nil
 ---@return string|nil feature
 function M.converter_for(ft)
   local o = opts()
@@ -561,8 +561,9 @@ end
 ---Run the converter for `bufnr`'s filetype at the cursor, if the domain is
 ---active there.
 ---@param bufnr integer|nil
+---@param winid integer|nil  window whose cursor counts; see `resolve_win`
 ---@return boolean changed
-function M.convert(bufnr)
+function M.convert(bufnr, winid)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
   if not M.active(bufnr) then
     return false
@@ -571,7 +572,7 @@ function M.convert(bufnr)
   if not fn then
     return false
   end
-  local ok, changed = pcall(fn, bufnr)
+  local ok, changed = pcall(fn, bufnr, winid)
   if not ok then
     -- This pcall is broader than the "no Tree-sitter parser" guard the
     -- converters carry internally (see the module comment): it also covers

@@ -192,9 +192,12 @@ function M.check()
         end
       end
       if #missing > 0 then
+        -- in the message: `vim.health.info` takes no advice list, only `warn` and `error` do
         info(
-          ("strings: no Tree-sitter parser for { %s } -- inactive there"):format(table.concat(missing, ", ")),
-          { "Install the parser (:TSInstall <lang>) to enable the conversion" }
+          (
+            "strings: no Tree-sitter parser for { %s } -- inactive there, "
+            .. "install the parser (:TSInstall <lang>) to enable the conversion"
+          ):format(table.concat(missing, ", "))
         )
       end
       local on = scfg.on

@@ -476,6 +476,8 @@ return function(H)
     })
     local r = capture()
     ok(has(r.info, "cascade_noparser"), "health: reports a missing parser for a non-hardcoded filetype")
+    -- `vim.health.info` takes the message only, so the advice has to be part of it
+    ok(has(r.info, ":TSInstall"), "health: says how to install the missing parser")
     cfg.setup({
       strings = { features = { template = true, fstring = false, lua_format = false }, template_filetypes = { "lua" } },
     })

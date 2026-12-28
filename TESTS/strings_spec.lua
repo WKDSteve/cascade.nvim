@@ -175,6 +175,25 @@ return function(H)
     ok(warnings[1].msg:find("simulated converter failure", 1, true) ~= nil, "convert: the warning names the underlying error")
   end
 
+  -- The trigger's window decides where the literal is looked for, not the
+  -- window that happens to be current when the debounce runs out (a second
+  -- split on the same buffer, with its cursor somewhere else).
+  do
+    buf = buffer_with("lua", 'x = "%s"', 5)
+    vim.api.nvim_buf_set_lines(buf, 1, -1, false, { 'y = "%s"' })
+    local trigger_win = vim.api.nvim_get_current_win()
+    vim.cmd("split")
+    local other_win = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_cursor(other_win, { 2, 5 })
+    eq(strings.convert(buf, trigger_win), true, "convert: converts with another split current")
+    H.eq_lines(
+      vim.api.nvim_buf_get_lines(buf, 0, -1, false),
+      { 'x = ("%s"):format()', 'y = "%s"' },
+      "convert: at the cursor of the given window"
+    )
+    vim.api.nvim_win_close(other_win, true)
+  end
+
   -- A scratch buffer never converts.
   local scratch = H.scratch("lua")
   eq(strings.active(scratch), false, "active: nofile buffer is inactive")
