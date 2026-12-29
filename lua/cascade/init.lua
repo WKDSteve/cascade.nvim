@@ -64,6 +64,28 @@ local function feed(lhs)
 end
 
 ---@internal
+--- `feed` with the count of the keypress in front: the mapping has used it up,
+--- so the bare key would do its work once.
+---@param lhs string
+---@return nil
+local function feed_counted(lhs)
+  local count = vim.v.count1
+  feed(count > 1 and (count .. lhs) or lhs)
+end
+
+---@internal
+--- Keep the selection an action had nothing to do for. A mapping runs with
+--- Visual mode still on, so there is nothing to restore; `gv` there would swap
+--- the selection for the previous one. Only after Visual mode ended (a
+--- `:<C-u>` mapping) does it bring the selection back.
+---@return nil
+local function keep_selection()
+  if not vim.fn.mode():match("^[vV\22]") then
+    feed("gv")
+  end
+end
+
+---@internal
 --- Whether the list domain is active for the current buffer/cursor position.
 --- With `lists.precision = "treesitter"`, also false inside a configured
 --- "skip" node (e.g. a markdown fenced code block) -- see
@@ -175,7 +197,7 @@ function M.o()
       return
     end
   end
-  feed("o")
+  feed_counted("o")
 end
 
 --- `O`: open a continued item above (list bullet or table row), or fall back
@@ -189,7 +211,7 @@ function M.O()
       return
     end
   end
-  feed("O")
+  feed_counted("O")
 end
 
 ---@internal
@@ -302,7 +324,7 @@ function M.renumber_selection()
   local bufnr = vim.api.nvim_get_current_buf()
   local opts = config.get("sequence")
   if not (type(opts) == "table" and opts.enable and Context.writable(bufnr)) then
-    feed("gv")
+    keep_selection()
     return
   end
 
@@ -1088,12 +1110,12 @@ end
 function M._move_visual(dir)
   local bufnr = vim.api.nvim_get_current_buf()
   if not Context.writable(bufnr) or not lf("move") then
-    feed("gv")
+    keep_selection()
     return
   end
   local s, e = visual_range()
   if not move_mod.selection(bufnr, s, e, dir, config.get("lists")) then
-    feed("gv")
+    keep_selection()
   end
 end
 
@@ -1203,8 +1225,8 @@ end
 --- *new* bounds the transpose function returns, not the original ones
 --- (unlike `keep_chars`, which assumes the selected span never moves). No-op
 --- across multiple lines, at the line boundary, when there's no neighbor, or
---- when disabled — the selection is restored via `gv` (matching
---- `_move_visual`'s convention) in those cases.
+--- when disabled — the selection stays as it is (`keep_selection`, as in
+--- `_move_visual`) in those cases.
 ---@param transpose fun(bufnr: integer, row0: integer, scol0: integer, ecol0: integer, dir: integer): boolean, integer?, integer?
 ---@param feature string # transpose feature key gating this swap ("char"/"word").
 ---@param dir integer
@@ -1213,12 +1235,12 @@ local function swap_visual(transpose, feature, dir)
   local bufnr = vim.api.nvim_get_current_buf()
   local opts = config.get("transpose")
   if not (opts.enable and xf(feature) and Context.writable(bufnr)) then
-    feed("gv")
+    keep_selection()
     return
   end
   local row, scol, ecol = lib.chars()
   if not row then
-    feed("gv")
+    keep_selection()
     return
   end
   ---@cast scol integer
@@ -1236,7 +1258,7 @@ local function swap_visual(transpose, feature, dir)
   if changed_any then
     lib.reselect_chars(row, scol, ecol)
   else
-    feed("gv")
+    keep_selection()
   end
 end
 

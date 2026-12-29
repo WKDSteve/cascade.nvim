@@ -15,7 +15,8 @@ incrementing ordered markers. `<CR>` on an already-empty bullet deletes it
 and ends the list instead of continuing it. `O` on a non-list line falls
 back to the marker on the line directly above, so opening above a
 trailing blank/prose line right under a bullet still inserts a new item
-instead of a plain blank line. `<M-CR>` is a plain newline that always
+instead of a plain blank line. Off a list `o`/`O` are the native keys, with
+their count. `<M-CR>` is a plain newline that always
 skips continuation, for when you want a literal Enter inside a list line.
 
 - **Module:** `lists/continue.lua` (`M.cr`, `M.o`, `M.O`), `cascade.cr_literal`

@@ -616,6 +616,22 @@ return function(H)
   end
 
   do
+    -- Off a list `o`/`O` are the native keys, count included: `3ofoo<Esc>` is
+    -- three lines. The mapping has used the count up, so it has to be fed again.
+    cfg.setup({})
+    for _, c in ipairs({
+      { cascade.o, { "prose", "foo", "foo", "foo" }, "o" },
+      { cascade.O, { "foo", "foo", "foo", "prose" }, "O" },
+    }) do
+      local b = buf_with({ "prose" })
+      vim.keymap.set("n", "<F13>", c[1])
+      vim.api.nvim_feedkeys(vim.keycode("3<F13>foo<Esc>"), "mtx", false)
+      vim.keymap.del("n", "<F13>")
+      eq_lines(lines_of(b), c[2], ("3<%s> on prose: three lines, as native"):format(c[3]))
+    end
+  end
+
+  do
     -- The transpose count drags the character that many positions and stops
     -- early at the line boundary rather than erroring.
     cfg.setup({})

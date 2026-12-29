@@ -103,6 +103,16 @@ function M.line(bufnr, dir, opts)
   return true
 end
 
+--- End Visual mode, if it is on. A mapping runs with the selection still
+--- active, and there `V` in `:normal! 2GV3G` ends linewise Visual mode instead
+--- of starting it (and keeps the old other end after `v`).
+---@return nil
+local function leave_visual()
+  if vim.fn.mode():match("^[vV\22]") then
+    vim.cmd("keepjumps normal! \27")
+  end
+end
+
 --- Move a line range up/down; reindent; renumber; reselect linewise.
 ---@param bufnr integer
 ---@param srow integer # 0-based inclusive
@@ -117,6 +127,7 @@ function M.selection(bufnr, srow, erow, dir, opts)
     return false
   end
   local start, group = base_start_before_move(bufnr, srow, opts)
+  leave_visual()
   local dest = dir < 0 and (s - 2) or (e + 1)
   vim.cmd(string.format("keepjumps %d,%dmove %d", s, e, dest))
 
