@@ -147,20 +147,33 @@ return function(H)
 
   eq(select(1, date.step("plain text", 0, 1)), nil, "date.step: nil when not on a date")
 
-  -- os.time returns nil for a date it cannot represent (platform-dependent,
-  -- e.g. pre-1970 on some hosts); date.step must treat that as "cannot
-  -- normalize" rather than let os.date("*t", nil) silently substitute "now".
-  do
-    local real_os_time = os.time
-    -- rawset, not `os.time = ...`: luacheck's stdlib model treats `os`'s own
-    -- fields as read-only (same reason `vim` needed a `globals` exception).
-    rawset(os, "time", function()
-      return nil
-    end)
-    local nil_repl = select(1, date.step("2024-01-31", 0, -1))
-    rawset(os, "time", real_os_time)
-    eq(nil_repl, nil, "date.step: nil (not today's date) when os.time cannot represent the result")
+  -- Before 1970 and past 3000 as well: `os.time` returns nil there on Windows.
+  for _, c in ipairs({
+    { "1965-03-14", DAY, 1, "1965-03-15" },
+    { "1965-03-14", DAY, -1, "1965-03-13" },
+    { "1970-01-01", DAY, -1, "1969-12-31" },
+    { "1964-01-31", MONTH, 1, "1964-02-29" },
+    { "1900-01-31", MONTH, 1, "1900-02-28" },
+    { "1600-02-29", YEAR, 1, "1601-02-28" },
+    { "3000-12-31", DAY, 1, "3001-01-01" },
+    { "0000-03-01", DAY, -1, "0000-02-29" },
+  }) do
+    local _, _, got = date.step(c[1], c[2], c[3])
+    eq(got, c[4], ("date.step: %s, column %d, %+d"):format(c[1], c[2], c[3]))
   end
+  eq(select(3, date.step("9999-12-31", DAY, 1)), nil, "date.step: nil past the four digits of a year")
+  eq(select(3, date.step("0000-01-01", DAY, -1)), nil, "date.step: nil before year 0")
+
+  -- An invalid date is normalized.
+  eq(select(3, date.step("2024-02-31", DAY, 1)), "2024-03-03", "date.step: day 31 of February counts on")
+
+  -- Through the key: nil from date.step hands over to the native <C-a>, which
+  -- reads the "-" as a minus sign and stepped a birthday backward.
+  vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "born 1965-03-14" })
+  vim.api.nvim_win_set_cursor(0, { 1, #"born 1965-03-" })
+  cascade.increment()
+  flush()
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "born 1965-03-15", "+ on a date before 1970 goes forward")
 
   -- Facade-level: +/- steps the date segment under the cursor, with
   -- calendar-aware rollover that native <C-a>/<C-x> can't do (it would

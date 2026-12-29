@@ -487,8 +487,8 @@ forward/backward one at a time. It uses `ui.kit.select` when ui.nvim is
 installed, else |vim.ui.select()|.
 
 On an ISO date (`YYYY-MM-DD`) under the cursor, +/- (and <C-y>/<C-x>) step the
-year/month/day segment the cursor is on, normalizing through Lua's
-`os.time`/`os.date` -- so incrementing the last day of a month rolls into the
+year/month/day segment the cursor is on by the calendar (years 0000 to 9999) --
+so incrementing the last day of a month rolls into the
 next one instead of producing an invalid date. A month or year step keeps the
 day, or takes the last day of a month that is shorter; a count is one step of
 that size. Native <C-a>/<C-x> can't do
