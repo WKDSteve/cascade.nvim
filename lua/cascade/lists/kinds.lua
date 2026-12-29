@@ -21,10 +21,31 @@ local M = {}
 ---@field cased boolean                       # letters: lower/UPPER follows the reference token
 ---@field fallback string                     # token written when `to_token` has no spelling for the value
 ---@field to_int fun(tok: string): integer|nil  # validating read of a token (after `token_pat` matched)
----@field to_token fun(value: integer): string|nil  # spelling of a value (case is the caller's concern), nil when out of range
+---@field to_token fun(value: integer, ref: string|nil): string|nil  # spelling of a value, nil when out of range
 
+---Longest number read as a marker. A longer digit run (a phone number, an
+---article code) is text, and past 2^53 a Lua number could not hold it exactly.
+local MAX_DIGITS = 15
+
+---Decimal spelling of `value`, with the leading zeros of `ref`: after `01.`
+---comes `02.`. Not `tostring`, which writes a large number as `1e+14`.
+---@param value integer
+---@param ref string|nil # the marker the new one follows or replaces
+---@return string
+function M.digits(value, ref)
+  local s = ("%.0f"):format(value)
+  if ref and ref:match("^0%d") and #s < #ref then
+    s = ("0"):rep(#ref - #s) .. s
+  end
+  return s
+end
+
+---`to_token` gets the token the new one follows as `ref`; only digits use it.
+---
 ---Roman has no bare fallback: `%a+` would turn ordinary words that happen to
 ---be valid numerals ("Mix.", "Civ.") into list markers (see `marker.try_kind`).
+---For the same reason a mixed-case token is a word, not a numeral: "Mix. two
+---parts", or the German weekdays "Di." and "Mi." (501 and 1001).
 ---@type table<string, CascadeKindCodec>
 M.CODECS = {
   digit = {
@@ -33,11 +54,9 @@ M.CODECS = {
     cased = false,
     fallback = "1",
     to_int = function(tok)
-      return tonumber(tok)
+      return #tok <= MAX_DIGITS and tonumber(tok) or nil
     end,
-    to_token = function(value)
-      return tostring(value)
-    end,
+    to_token = M.digits,
   },
   ascii = {
     token_pat = "%a",
@@ -52,7 +71,12 @@ M.CODECS = {
     bare = false,
     cased = true,
     fallback = "i",
-    to_int = roman.to_int,
+    to_int = function(tok)
+      if tok ~= tok:lower() and tok ~= tok:upper() then
+        return nil
+      end
+      return roman.to_int(tok)
+    end,
     to_token = roman.to_roman,
   },
 }

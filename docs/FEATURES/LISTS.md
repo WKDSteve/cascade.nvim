@@ -28,7 +28,9 @@ skips continuation, for when you want a literal Enter inside a list line.
 Re-sequences an ordered list block, respecting a start offset that isn't 1.
 Runs automatically on `"edit"` (immediately after indent/move/continue) and
 `"save"` (`BufWritePre`, whole buffer) per `lists.renumber.on`, or manually
-via `:Cascade renumber` / `<leader>cr`. A non-marker, non-blank line (a
+via `:Cascade renumber` / `<leader>cr`. Only the number changes: leading zeros
+(`01. 02.`) and a tab behind the marker stay. A number of more than 15 digits is
+text, not a marker. A non-marker, non-blank line (a
 wrapped paragraph or note) never breaks the sequence — matches Markdown's
 "lazy continuation" reading. A blank line ends the block unless
 `lists.renumber.blank_break` is raised.
@@ -225,6 +227,9 @@ together:
    deleted item: `c) d)` and `v) x)` are letters.
 3. Otherwise the order in `types`. A single `c)` is Roman 100 by default, and
    `<CR>` on it gives `ci)`.
+
+A Roman numeral is all lower or all upper case. `Mix.` or the German weekdays
+`Di.` and `Mi.` are words, although their letters would make a number.
 
 Such a group is also a list of its own when it comes to counting: the `V.` in
 `a) b) V.` and the letters in `1. a) b) 2.` keep their numbers, and sort and

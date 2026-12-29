@@ -211,6 +211,7 @@ local function base_spec(base)
     delim = base.delim,
     upper = base.marker == base.marker:upper() and base.marker ~= base.marker:lower(),
     bullet = base.marker,
+    ref = base.marker,
   }
 end
 
@@ -280,6 +281,9 @@ function M.rotate(bufnr, srow, erow, dir, opts)
     target_idx = dir >= 0 and 1 or #parsed
   end
   local target = parsed[target_idx]
+  if base.kind == "digit" then
+    target.spec.ref = base.marker
+  end
   local states = opts.checkbox.states
 
   -- Rewrite the whole range in memory and commit once (same rationale as
@@ -301,6 +305,7 @@ function M.rotate(bufnr, srow, erow, dir, opts)
         kind = target.spec.kind,
         marker = shape.token_for(target.spec, counter),
         delim = target.spec.delim,
+        sep = m.sep,
         text = m.text,
       }
       if target.checkbox then
@@ -421,6 +426,7 @@ local function apply_order(bufnr, base, rows, items, order, erow, opts)
       kind = base.kind,
       marker = shape.token_for(spec, start + pos - 1),
       delim = base.delim,
+      sep = src.sep,
       checkbox = src.checkbox,
       text = src.text,
     }) .. (src.text or "")

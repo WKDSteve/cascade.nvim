@@ -91,6 +91,7 @@ function M.cycle(ctx, opts, dir)
     kind = spec.kind,
     marker = shape.token_for(spec, value),
     delim = spec.delim,
+    sep = m.sep,
     checkbox = m.checkbox,
     text = m.text,
   }

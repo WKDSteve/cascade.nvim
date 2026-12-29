@@ -639,7 +639,9 @@ listed again under |:checkhealth| cascade. See |cascade-health|.
 A list item is `<indent><marker><delim?> <text>` with an optional `[x]`
 checkbox right after the marker. Ordered markers (digit/ascii/roman) are
 incremented on continuation; renumber rewrites a contiguous block at one indent
-level, preserving the first item's start value and case.
+level, preserving the first item's start value and case, leading zeros (`01.`)
+and a tab behind the marker. A Roman numeral is all lower or all upper case:
+`Mix.` or `Di.` is a word. More than 15 digits are text, not a marker.
 
 Examples: >
     1. first          ->  <CR>  ->  2. (cursor here)

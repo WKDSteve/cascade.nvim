@@ -20,6 +20,7 @@
 --- A step that would leave the representable range (below `a`/`i`, past `z`)
 --- changes nothing at all and says why, rather than moving half the list.
 
+local kinds = require("cascade.lists.kinds")
 local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local renumber = require("cascade.lists.renumber")
@@ -30,14 +31,14 @@ local M = {}
 --- Marker text for `value`, or nil when `kind` cannot express it.
 ---@param kind CascadeMarkerKind
 ---@param value integer
----@param ref string  an existing marker of the run, for letter case
+---@param ref string  an existing marker of the run, for letter case and leading zeros
 ---@return string|nil
 local function render_value(kind, value, ref)
   if kind == "digit" then
     if value < 0 then
       return nil
     end
-    return tostring(value)
+    return kinds.digits(value, ref)
   end
   if value < 1 then
     return nil

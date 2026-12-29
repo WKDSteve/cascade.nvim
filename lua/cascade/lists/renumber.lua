@@ -11,6 +11,7 @@
 --- `lists.renumber.blank_break` consecutive blank lines does (default `0`, i.e.
 --- any blank line breaks the block; see `cascade.lists.marker`).
 
+local kinds = require("cascade.lists.kinds")
 local letters = require("cascade.lists.letters")
 local marker = require("cascade.lists.marker")
 local roman = require("cascade.lists.roman")
@@ -19,14 +20,15 @@ local alpha = require("cascade.lists.alpha")
 local M = {}
 
 ---@internal
---- Format the n-th ordinal for an ordered kind, preserving case of `ref`.
+--- Format the n-th ordinal for an ordered kind, preserving case and leading
+--- zeros of `ref`.
 ---@param kind CascadeMarkerKind
 ---@param value integer
----@param ref string # The first marker, used for case.
+---@param ref string # The marker it follows, used for case and leading zeros.
 ---@return string
 local function ordinal(kind, value, ref)
   if kind == "digit" then
-    return tostring(value)
+    return kinds.digits(value, ref)
   end
   local s
   if kind == "ascii" then
