@@ -137,6 +137,24 @@ return function(H)
     vim.cmd("only")
   end
 
+  -- The same through convert(): the trigger remembers the window it fired in,
+  -- and by the time the debounce runs another split of the buffer may be current.
+  do
+    local both = H.editable("lua")
+    vim.api.nvim_buf_set_lines(both, 0, -1, false, { 'x = "%s"', 'y = "%s"' })
+    local trigger = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_cursor(trigger, { 1, 5 })
+    vim.cmd("vsplit")
+    vim.api.nvim_win_set_cursor(0, { 2, 5 })
+    eq(strings.convert(both, trigger), true, "convert: takes the window")
+    eq(
+      table.concat(vim.api.nvim_buf_get_lines(both, 0, -1, false), "\n"),
+      'x = ("%s"):format()\ny = "%s"',
+      "convert: at the cursor of the window it was given, not of the current one"
+    )
+    vim.cmd("only")
+  end
+
   -- convert() routes by filetype and respects the per-buffer switch.
   buf = buffer_with("lua", 'x = "%d"', 5)
   eq(strings.lua_format(buf), false, "lua: %d is a pattern class, not a placeholder")
