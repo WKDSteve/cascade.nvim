@@ -257,12 +257,6 @@ end
 local PATTERN_METHODS = { match = true, gmatch = true, find = true, gsub = true, format = true }
 
 ---@internal
----Whether `str` is an argument of a `:match`/`.find`/`string.format`-style
----call, where `%s` means a pattern class or is already being formatted.
----@param bufnr integer
----@param str TSNode
----@return boolean
----@internal
 ---Walk up from `node` to the nearest enclosing `chunk`/`block` -- the
 ---function body or file `node` sits in, regardless of how many
 ---`variable_declaration`/`if_statement`/... wrappers are in between.
@@ -454,7 +448,7 @@ function M.lua_format(bufnr, winid)
     end
     return true
   end
-  if is_format and not has_placeholder then
+  if parent and is_format and not has_placeholder then
     -- `(` str `)` is the parenthesized_expression; its parent is the method
     -- index `(…):format`, whose parent is the call `(…):format(…)`.
     local index = parent:parent()

@@ -51,7 +51,7 @@ end
 local function render(kind, value, ref)
   local codec = kind_codecs.get(kind)
   local out = codec and codec.to_token(value, ref)
-  if not out then
+  if not codec or not out then
     return nil
   end
   if not codec.cased then
