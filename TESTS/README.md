@@ -49,6 +49,9 @@ skip.
 | `lists_spec.lua`              | Checkbox, quick_toggle, renumber (run/tree/all), transforms, indent, move. |
 | `list_children_spec.lua`      | `sort` and `reverse` take nested items and wrapped lines along; blank lines stay between the items; the first number stays. |
 | `letters_spec.lua`            | `c)` as a letter or a Roman numeral: one rule for renumber, save, shift, sort, reverse, move and continue; `rotate` keeps kind, case and delimiter. |
+| `marker_words_spec.lua`       | A capitalized word is no Roman numeral: `Di.`, `Mi.`, `Mix.` stay as they are on save and in a selection. |
+| `marker_keep_spec.lua`        | Rewriting a number changes the number only: leading zeros, long numbers and a tab behind the marker stay. |
+| `visual_mode_spec.lua`        | Moving and swapping a selection through a real mapping, pressed twice and at the edge: the selection stays. |
 | `cycle_spec.lua`              | Word / boolean cycle, `+`/`-` increment/decrement, pack resolution.      |
 | `transpose_spec.lua`          | Char/selection swap.                                                     |
 | `sequence_spec.lua`           | Selection renumber: scanner (kind lock, start mode, prose boundaries), `range`/`span`, config + command wiring. |

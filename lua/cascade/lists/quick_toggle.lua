@@ -72,8 +72,15 @@ local function toggle_unordered(ctx, opts, char)
     return apply(ctx, m.indent .. (m.text or ""))
   end
   local indent, text = indent_text(m, ctx.line)
-  local new_m =
-    { indent = indent, kind = "unordered", marker = char, delim = "", checkbox = m and m.checkbox or nil, text = text }
+  local new_m = {
+    indent = indent,
+    kind = "unordered",
+    marker = char,
+    delim = "",
+    sep = m and m.sep or nil,
+    checkbox = m and m.checkbox or nil,
+    text = text,
+  }
   return apply(ctx, marker.render(new_m) .. text)
 end
 
@@ -107,7 +114,15 @@ function M.number(ctx, opts)
   end
 
   local indent, text = indent_text(m, ctx.line)
-  local new_m = { indent = indent, kind = "digit", marker = "1", delim = ".", checkbox = m and m.checkbox or nil, text = text }
+  local new_m = {
+    indent = indent,
+    kind = "digit",
+    marker = "1",
+    delim = ".",
+    sep = m and m.sep or nil,
+    checkbox = m and m.checkbox or nil,
+    text = text,
+  }
   local handled = apply(ctx, marker.render(new_m) .. text)
   if handled and renumber.at(opts, "edit") then
     local ok, err = pcall(renumber.run, ctx.bufnr, ctx.row0, opts)
@@ -144,6 +159,7 @@ function M.checkbox(ctx, opts)
       kind = m.kind,
       marker = m.marker,
       delim = m.delim,
+      sep = m.sep,
       checkbox = states[(idx or 0) % #states + 1],
       text = m.text,
     }
@@ -157,6 +173,7 @@ function M.checkbox(ctx, opts)
     kind = m and m.kind or "unordered",
     marker = m and m.marker or "-",
     delim = m and m.delim or "",
+    sep = m and m.sep or nil,
     checkbox = states[1],
     text = text,
   }

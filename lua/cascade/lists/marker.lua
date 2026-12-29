@@ -105,6 +105,15 @@ local function parse_custom(rest, indent, opts)
   return nil
 end
 
+---@internal
+--- The separator after a marker, kept only where it is a tab: `1.<Tab>text`
+--- must not lose its column when the number is rewritten. nil means a space.
+---@param sep string
+---@return string|nil
+local function tab(sep)
+  return sep == "\t" and sep or nil
+end
+
 --- Try a single marker kind against `rest` (the line with its indent already
 --- stripped). Pure and independent of position in `opts.types` -- `M.parse`
 --- calls this once out of order when it has a `prefer_kind` to try first,
@@ -141,10 +150,10 @@ end
 local function try_kind(kind, rest, opts)
   if kind == "unordered" then
     local cls = patterns.unordered_class(opts.unordered_markers)
-    local mk, after = rest:match("^(" .. cls .. ")%s(.*)$")
+    local mk, sep, after = rest:match("^(" .. cls .. ")(%s)(.*)$")
     if mk then
       local cb, text = split_checkbox(after, opts)
-      return { kind = "unordered", marker = mk, delim = "", checkbox = cb, text = text }
+      return { kind = "unordered", marker = mk, delim = "", sep = tab(sep), checkbox = cb, text = text }
     end
     mk = rest:match("^(" .. cls .. ")$")
     if mk then
@@ -159,10 +168,10 @@ local function try_kind(kind, rest, opts)
   if not codec then
     return nil
   end
-  local tok, d, after = rest:match("^(" .. codec.token_pat .. ")([%.%)])%s(.*)$")
+  local tok, d, sep, after = rest:match("^(" .. codec.token_pat .. ")([%.%)])(%s)(.*)$")
   if tok and codec.to_int(tok) then
     local cb, text = split_checkbox(after, opts)
-    return { kind = kind, marker = tok, delim = d, checkbox = cb, text = text }
+    return { kind = kind, marker = tok, delim = d, sep = tab(sep), checkbox = cb, text = text }
   end
   if codec.bare then
     tok, d = rest:match("^(" .. codec.token_pat .. ")([%.%)])$")
@@ -280,7 +289,7 @@ end
 ---@param m CascadeMarker
 ---@return string
 function M.render(m)
-  local out = { m.indent, m.marker, m.delim, " " }
+  local out = { m.indent, m.marker, m.delim, m.sep or " " }
   if m.checkbox ~= nil then
     out[#out + 1] = "[" .. m.checkbox .. "] "
   end
@@ -307,11 +316,11 @@ end
 ---@param opts CascadeListOpts
 ---@return CascadeMarker
 function M.advance(m, opts)
-  local n = { indent = m.indent, kind = m.kind, delim = m.delim, text = "" }
+  local n = { indent = m.indent, kind = m.kind, delim = m.delim, sep = m.sep, text = "" }
 
   local codec = kinds.get(m.kind)
   if codec then
-    local next_tok = codec.to_token((codec.to_int(m.marker) or 0) + 1) or m.marker
+    local next_tok = codec.to_token((codec.to_int(m.marker) or 0) + 1, m.marker) or m.marker
     n.marker = codec.cased and match_case(m.marker, next_tok) or next_tok
   else
     n.marker = m.marker

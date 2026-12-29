@@ -95,7 +95,7 @@ function M.O(ctx, opts)
   local m = letters.parse_row(ctx.bufnr, ctx.row0, opts)
   if m then
     -- New item takes the current marker's slot; renumber pushes the rest down.
-    local fresh = { indent = m.indent, kind = m.kind, marker = m.marker, delim = m.delim, text = "" }
+    local fresh = { indent = m.indent, kind = m.kind, marker = m.marker, delim = m.delim, sep = m.sep, text = "" }
     if m.checkbox ~= nil then
       fresh.checkbox = opts.checkbox.states[1]
     end

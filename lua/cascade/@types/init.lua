@@ -150,6 +150,7 @@
 ---@field kind CascadeMarkerKind # Detected marker family.
 ---@field marker string # Raw marker token ("-", "1", "a", "iv", ...).
 ---@field delim string # Delimiter after ordered markers ("." or ")"); "" for unordered.
+---@field sep string|nil # Separator after the marker when it is a tab; nil for the usual space.
 ---@field checkbox string|nil # Inner checkbox char if the item has one, else nil.
 ---@field text string # Item content after the marker (and checkbox).
 

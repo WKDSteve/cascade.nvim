@@ -15,6 +15,7 @@ local M = {}
 ---@field delim string
 ---@field upper boolean
 ---@field bullet string|nil # for unordered
+---@field ref string|nil # for digit: a marker of the list, whose leading zeros are kept
 
 --- Decode a template string into a type spec.
 --- Convention: digits => digit, `a/A` => ascii, `i/I` => roman, any other
@@ -68,7 +69,7 @@ function M.token_for(spec, value)
     return spec.bullet
   end
   local codec = kinds.CODECS[spec.kind]
-  local s = codec.to_token(value) or codec.fallback
+  local s = codec.to_token(value, spec.ref) or codec.fallback
   if codec.cased then
     s = spec.upper and s:upper() or s:lower()
   end

@@ -41,15 +41,16 @@ local function value_of(kind, tok)
 end
 
 ---@internal
---- Render `value` as `kind`, borrowing `ref`'s capitalization (markers are
---- single-script tokens, so lower/UPPER is the whole story).
+--- Render `value` as `kind`, borrowing `ref`'s leading zeros and
+--- capitalization (markers are single-script tokens, so lower/UPPER is the
+--- whole story).
 ---@param kind CascadeSequenceKind
 ---@param value integer
 ---@param ref string # the token being replaced.
 ---@return string|nil # nil when `value` is outside the kind's range.
 local function render(kind, value, ref)
   local codec = kind_codecs.get(kind)
-  local out = codec and codec.to_token(value)
+  local out = codec and codec.to_token(value, ref)
   if not out then
     return nil
   end

@@ -53,7 +53,8 @@ kinds are then skipped rather than folded into the same sequence, so an
 Single letters are read as `ascii` before `roman` by default (`a)b)c)` is
 the commoner case); put `"roman"` first for `i./ii./iii.` sequences.
 Multi-letter alphabetic tokens are only ever read as Roman numerals, and
-the conversion validates by round-trip, so a word like `so.` is rejected.
+the conversion validates by round-trip, so a word like `so.` is rejected. So is
+one in mixed case: `Di.` and `Mi.` are weekdays, not 501 and 1001.
 
 Case follows the token being replaced (`ii.` → `iii.`, `II.` → `III.`), and
 the delimiter is kept **per hit** — a mixed `.`/`)` selection keeps its
