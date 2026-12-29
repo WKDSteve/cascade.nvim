@@ -92,6 +92,7 @@ years). Checked before the word-cycle group match.
   day is taken. `2024-01-31` + 1 month is `2024-02-29`, `2024-02-29` + 1 year is
   `2025-02-28`.
 - **Count:** one step of that size, so `2024-01-31` + 2 months is `2024-03-31`.
+- **Range:** years 0000 to 9999, on every system.
 
 - **Module:** `cycle/date.lua` (`M.span`, `M.step`)
 - **Config:** `cycle.features.date`

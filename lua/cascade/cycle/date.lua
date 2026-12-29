@@ -6,11 +6,11 @@
 --- cursor -- e.g. just `"31"` in `"2024-01-31"` -- so incrementing the last
 --- day of a month produces an invalid date (`"32"`) instead of rolling over
 --- into the next month. This finds the full date containing the cursor,
---- works out which segment (year/month/day) the cursor sits on, and lets
---- `os.time`/`os.date` normalize the result (leap years, month lengths, ...)
---- instead of hand-rolling calendar arithmetic. Only a month or year step into
---- a month that is too short for the day needs a rule of its own: it stops at
---- the last day of that month.
+--- works out which segment (year/month/day) the cursor sits on, and counts in
+--- days of the Gregorian calendar. Not with `os.time`: on Windows it knows no
+--- date before 1970, so a birthday fell through to the native key, which reads
+--- the "-" as a minus sign and steps the wrong way. A month or year step into a
+--- month that is too short for the day stops at the last day of that month.
 
 local M = {}
 
@@ -54,14 +54,40 @@ local function segment_at(col0, s0)
 end
 
 ---@internal
---- Number of days of a month; `month` may lie outside 1..12.
+--- Day number of a date (0 is 1970-01-01). `month` and `day` may lie outside
+--- their range and count on from there: day 0 is the last day of the month
+--- before.
 ---@param year integer
 ---@param month integer
----@return integer|nil # nil when `os.time` cannot represent it.
-local function days_in_month(year, month)
-  -- Day 0 of the next month is the last day of this one.
-  local epoch = os.time({ year = year, month = month + 1, day = 0, hour = 12 })
-  return epoch and tonumber(os.date("%d", epoch)) or nil
+---@param day integer
+---@return integer
+local function day_number(year, month, day)
+  year = year + math.floor((month - 1) / 12)
+  month = (month - 1) % 12 + 1
+  -- Years start in March here, so the leap day is the last day of the year.
+  local y = month <= 2 and year - 1 or year
+  local era = math.floor(y / 400)
+  local yoe = y - era * 400
+  local doy = math.floor((153 * ((month + 9) % 12) + 2) / 5)
+  local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
+  return era * 146097 + doe - 719468 + day - 1
+end
+
+---@internal
+--- The date of a day number, the inverse of `day_number`.
+---@param n integer
+---@return integer year, integer month, integer day
+local function date_of(n)
+  n = n + 719468
+  local era = math.floor(n / 146097)
+  local doe = n - era * 146097
+  local yoe = math.floor((doe - math.floor(doe / 1460) + math.floor(doe / 36524) - math.floor(doe / 146096)) / 365)
+  local doy = doe - (365 * yoe + math.floor(yoe / 4) - math.floor(yoe / 100))
+  local mp = math.floor((5 * doy + 2) / 153)
+  local day = doy - math.floor((153 * mp + 2) / 5) + 1
+  local month = mp < 10 and mp + 3 or mp - 9
+  local year = yoe + era * 400 + (month <= 2 and 1 or 0)
+  return year, month, day
 end
 
 --- Step the year/month/day segment under `col0` by `delta`. Days count across
@@ -84,27 +110,20 @@ function M.step(line, col0, delta)
   if not y then
     return nil, nil, nil
   end
-  -- Noon avoids DST-transition edge cases shifting the calendar day.
-  local t = { year = tonumber(y), month = tonumber(mo), day = tonumber(d), hour = 12 }
+  local t = { year = tonumber(y), month = tonumber(mo), day = tonumber(d) }
   local seg = segment_at(col0, s0)
   t[seg] = t[seg] + delta
   if seg ~= "day" then
-    local last = days_in_month(t.year, t.month)
-    if not last then
-      return nil, nil, nil
-    end
+    -- Day 0 of the next month is the last day of this one.
+    local _, _, last = date_of(day_number(t.year, t.month + 1, 0))
     t.day = math.min(t.day, last)
   end
-  -- os.time returns nil for a date it cannot represent (e.g. pre-1970 on
-  -- some platforms); os.date("*t", nil) defaults to "now", which would
-  -- silently replace the date instead of leaving it untouched.
-  local epoch = os.time(t)
-  if not epoch then
+  local year, month, day = date_of(day_number(t.year, t.month, t.day))
+  -- Four digits are all the format has.
+  if year < 0 or year > 9999 then
     return nil, nil, nil
   end
-  local norm = os.date("*t", epoch)
-  ---@cast norm osdate
-  local repl = ("%04d-%02d-%02d"):format(norm.year, norm.month, norm.day)
+  local repl = ("%04d-%02d-%02d"):format(year, month, day)
   return s0, e0, repl
 end
 
