@@ -98,7 +98,7 @@ Enabled or disabled. Always all filetypes; there is no filetype option.
 ### strings
 
 Whether the strings domain is on and for which filetypes, which Tree-sitter
-parsers are missing (the domain is inactive there), and whether it converts on
+parsers are missing (the domain is inactive there) with how to install one, and whether it converts on
 the `strings.on` events or only manually via `:Cascade strings now`.
 
 ### markdown.nvim

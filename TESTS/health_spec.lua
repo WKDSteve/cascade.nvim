@@ -68,6 +68,16 @@ return function(H)
     return false
   end
 
+  -- ---------- a missing Tree-sitter parser ----------
+
+  do
+    cfg.setup({ strings = { template_filetypes = { "nosuchlanguage" } } })
+    local r = capture()
+    ok(has(r.info, "no Tree-sitter parser for { nosuchlanguage"), "health: names the filetype without a parser")
+    -- `vim.health.info` shows its first argument only, so the advice has to be in it.
+    ok(has(r.info, ":TSInstall"), "health: says how to install the parser")
+  end
+
   -- ---------- the default report ----------
 
   do

@@ -192,10 +192,9 @@ function M.check()
         end
       end
       if #missing > 0 then
-        info(
-          ("strings: no Tree-sitter parser for { %s } -- inactive there"):format(table.concat(missing, ", ")),
-          { "Install the parser (:TSInstall <lang>) to enable the conversion" }
-        )
+        -- One text: unlike `warn`, `info` takes no list of advice.
+        local none = ("strings: no Tree-sitter parser for { %s } -- inactive there"):format(table.concat(missing, ", "))
+        info(none .. "; install the parser (:TSInstall <lang>) to enable the conversion")
       end
       local on = scfg.on
       if type(on) == "table" and #on > 0 then
