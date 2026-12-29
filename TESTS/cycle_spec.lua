@@ -35,6 +35,41 @@ return function(H)
   flush()
   eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "flag = true", "- cycles word backward")
 
+  -- From the last letter of the longer word: the cursor stays on the token, so
+  -- the next step finds it again and not what stands behind it.
+  vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "false||b" })
+  vim.api.nvim_win_set_cursor(0, { 1, 4 })
+  cascade.increment()
+  flush()
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "true||b", "+ from the last letter of false")
+  eq(vim.api.nvim_win_get_cursor(0)[2], 3, "+ leaves the cursor on the last letter of true")
+  cascade.increment()
+  flush()
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "false||b", "+ again cycles the word, not the || behind it")
+  -- The last character may have more than one byte.
+  cfg.setup({ cycle = { packs = {}, groups = { { "lang", "zu" }, { "xxxx", "aé" } } } })
+  vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "xxxx" })
+  vim.api.nvim_win_set_cursor(0, { 1, 3 })
+  cascade.increment()
+  flush()
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "aé", "+ to a word ending in a multibyte character")
+  eq(vim.api.nvim_win_get_cursor(0)[2], 1, "+ puts the cursor on the first byte of that character")
+  -- An empty word takes the other one out.
+  cfg.setup({ cycle = { packs = {}, groups = { { "foo", "" } } } })
+  vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "a foo b" })
+  vim.api.nvim_win_set_cursor(0, { 1, 4 })
+  local ran, why = pcall(require("cascade.cycle.word_cycle").cycle, {
+    bufnr = ebuf,
+    row0 = 0,
+    col0 = 4,
+    line = "a foo b",
+    ft = "text",
+  }, cfg.get("cycle"), 1)
+  eq(ran, true, "+ to an empty word does not raise: " .. tostring(why))
+  eq(vim.api.nvim_buf_get_lines(ebuf, 0, 1, false)[1], "a  b", "+ to an empty word takes the word out")
+  eq(vim.api.nvim_win_get_cursor(0)[2], 2, "+ to an empty word leaves the cursor where it stood")
+  cfg.setup({})
+
   -- On a number, +/- and <C-y>/<C-x> use the real native increment/decrement
   -- (<C-a>/<C-x>), not their own key fed back at itself.
   vim.api.nvim_buf_set_lines(ebuf, 0, -1, false, { "count = 41" })

@@ -140,6 +140,14 @@ function M.cycle(ctx, opts, dir)
   local nxt = wrap(#found, idx, dir)
   local repl = shape and token.apply_shape(found[nxt]:lower(), shape) or found[nxt]
   vim.api.nvim_buf_set_text(ctx.bufnr, ctx.row0, s, ctx.row0, e, { repl })
+  -- Stay on the token: from the end of `false`, the shorter `true` leaves the
+  -- cursor behind the word, and the next step would miss it or cycle whatever
+  -- stands there (`||`).
+  if ctx.col0 >= s + #repl and vim.api.nvim_get_current_buf() == ctx.bufnr then
+    -- (a group may hold an empty word, to take one out)
+    local last = repl == "" and 0 or #repl + vim.str_utf_start(repl, #repl) - 1
+    vim.api.nvim_win_set_cursor(0, { ctx.row0 + 1, s + last })
+  end
   return true
 end
 
